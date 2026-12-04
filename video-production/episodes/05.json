@@ -1,0 +1,116 @@
+{
+  "id": 5,
+  "title": "Gudang memindai paket satu per satu",
+  "theme": "boxes",
+  "accent": "#87CCFF",
+  "code": [
+    "total = 0",
+    "for paket in range(1, 7):",
+    "    if paket == 3:",
+    "        continue",
+    "    if paket == 5:",
+    "        break",
+    "    total += 1",
+    "print(f\"Dimuat: {total}\")"
+  ],
+  "stdout": "Dimuat: 3\n",
+  "beats": [
+    {
+      "heading": "Paket rusak menghalangi jalur?",
+      "narration": "Enam paket menunggu dimuat. Paket tiga rusak, dan truk berhenti sebelum paket lima masuk. Berapa paket yang sungguh berhasil dimuat?",
+      "caption": "Ada 6 paket. Paket 3 rusak; proses berhenti sebelum paket 5.",
+      "action": "Paket antre di depan bak truk",
+      "items": [
+        "6 paket",
+        "Paket 3",
+        "Paket 5"
+      ],
+      "active": [],
+      "result": "Berapa yang dimuat?",
+      "seconds": 9
+    },
+    {
+      "heading": "Mulai dari daftar antrean",
+      "narration": "Penghitung muatan dimulai dari nol. Range satu sampai tujuh menyiapkan nomor satu hingga enam. Batas tujuh tidak ikut antre.",
+      "caption": "range(1, 7) menyiapkan 1–6. Angka 7 tidak ikut.",
+      "action": "Nomor pertama dan terakhir menyala",
+      "items": [
+        "1",
+        "6",
+        "Total: 0"
+      ],
+      "active": [
+        1,
+        2
+      ],
+      "result": "Antrean: 1 sampai 6",
+      "seconds": 9
+    },
+    {
+      "heading": "Muat satu, lalu tambah satu",
+      "narration": "Paket satu dan dua lolos pemeriksaan. Setiap paket yang masuk menambahkan satu ke penghitung. Setelah dua kali putaran, penghitung menunjukkan dua.",
+      "caption": "Paket 1 dan 2 lolos. total bertambah tiap paket.",
+      "action": "Dua paket masuk satu per satu",
+      "items": [
+        "Paket 1",
+        "Paket 2",
+        "+1 tiap paket"
+      ],
+      "active": [
+        7
+      ],
+      "result": "Total: 2",
+      "seconds": 9
+    },
+    {
+      "heading": "Lewati saja paket yang rusak",
+      "narration": "Saat sampai paket tiga, continue melewati langkah muat, bukan menghentikan antrean. Paket empat tetap diproses, sehingga penghitung sekarang menjadi tiga.",
+      "caption": "continue melewati paket 3. Paket 4 tetap dimuat.",
+      "action": "Paket 3 disisihkan; paket 4 masuk",
+      "items": [
+        "Paket 3",
+        "Paket 4",
+        "Total: 3"
+      ],
+      "active": [
+        3,
+        4,
+        7
+      ],
+      "result": "Total: 3",
+      "seconds": 10
+    },
+    {
+      "heading": "Berhenti, bukan sekadar lewati",
+      "narration": "Saat pemeriksaan mencapai paket lima, break menghentikan seluruh perulangan sebelum paket itu dimuat. Paket enam pun tidak sempat diperiksa.",
+      "caption": "break berhenti total pada paket 5. Paket 6 tidak diperiksa.",
+      "action": "Palang turun sebelum paket 5",
+      "items": [
+        "Paket 5",
+        "Paket 6"
+      ],
+      "active": [
+        5,
+        6
+      ],
+      "result": "Loop berhenti",
+      "seconds": 9
+    },
+    {
+      "heading": "Cek ulang muatannya",
+      "narration": "Yang masuk hanya paket satu, dua, dan empat. Kalau break diganti continue, paket enam akan diperiksa dan ikut masuk. Muatannya jadi empat.",
+      "caption": "Hasil saat ini 3. Jika break diganti continue, hasilnya 4.",
+      "action": "Sorot tiga paket di bak truk",
+      "items": [
+        "Paket 1",
+        "Paket 2",
+        "Paket 4"
+      ],
+      "active": [
+        8
+      ],
+      "result": "Dimuat: 3",
+      "seconds": 10
+    }
+  ]
+}

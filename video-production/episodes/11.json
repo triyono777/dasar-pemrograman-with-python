@@ -1,0 +1,82 @@
+{
+  "id": 11,
+  "title": "Dua Robot, Baterai Siapa Berkurang?",
+  "theme": "robot",
+  "accent": "#24a487",
+  "code": [
+    "class Robot:",
+    "    def __init__(self, baterai):",
+    "        self.baterai = baterai",
+    "",
+    "    def jalan(self):",
+    "        self.baterai -= 10",
+    "",
+    "a = Robot(80)",
+    "b = Robot(80)",
+    "a.jalan()",
+    "print(a.baterai, b.baterai)"
+  ],
+  "stdout": "70 80\n",
+  "beats": [
+    {
+      "heading": "Satu rancangan, dua robot",
+      "narration": "Dua robot keluar dari pabrik yang sama. Kalau cuma satu robot berjalan, apakah baterai keduanya ikut berkurang?",
+      "caption": "Kalau satu robot berjalan, apakah baterai keduanya berkurang?",
+      "action": "Lihat dua robot dari pabrik yang sama",
+      "items": ["Robot A", "Robot B"],
+      "active": [1],
+      "result": "Baterai siapa yang turun?",
+      "seconds": 7
+    },
+    {
+      "heading": "Baca rancangan robot",
+      "narration": "Kelas Robot adalah cetak biru, bukan robot fisiknya. Saat robot dibuat, bagian init mengisi atribut baterai pada robot itu.",
+      "caption": "Kelas adalah rancangan. __init__ mengisi atribut awal.",
+      "action": "Salin rancangan dan pasang baterai",
+      "items": ["Cetak biru", "Baterai"],
+      "active": [1, 2, 3],
+      "result": "Atribut awal: baterai",
+      "seconds": 9
+    },
+    {
+      "heading": "Aktifkan robot A dan B",
+      "narration": "Kita membuat dua objek. Masing-masing menerima delapan puluh sebagai nilai awal, lalu menyimpannya di baterai milik sendiri.",
+      "caption": "A dan B adalah dua objek, masing-masing mulai dari 80.",
+      "action": "Isi baterai A dan B secara terpisah",
+      "items": ["A: 80", "B: 80"],
+      "active": [8, 9],
+      "result": "A: 80   B: 80",
+      "seconds": 8
+    },
+    {
+      "heading": "Panggil A, bukan B",
+      "narration": "Tombol jalan hanya ditekan untuk robot A. Pemanggilan metode ini membuat A menjadi objek yang dirujuk oleh self.",
+      "caption": "Di a.jalan(), self merujuk pada A, bukan B.",
+      "action": "Tekan tombol jalan milik A",
+      "items": ["A: jalan", "B: diam"],
+      "active": [10],
+      "result": "Yang dipanggil: robot A",
+      "seconds": 8
+    },
+    {
+      "heading": "Kurangi baterai robot A",
+      "narration": "Metode jalan mengurangi baterai objek pemanggil sebesar sepuluh. A turun menjadi tujuh puluh. Robot B tetap delapan puluh.",
+      "caption": "Yang dikurangi hanya self.baterai milik A: 80 → 70.",
+      "action": "Kurangi baterai A; sensor B tetap",
+      "items": ["A: 70", "B: 80"],
+      "active": [5, 6],
+      "result": "A: 70   B: 80",
+      "seconds": 8
+    },
+    {
+      "heading": "Cek dua nilai di layar",
+      "narration": "Layar menampilkan tujuh puluh, lalu delapan puluh. Jika hanya B yang berjalan sekali sesudah ini, baterai B menjadi berapa?",
+      "caption": "Output: 70 80. Kalau B ikut jalan sekali, berapa baterainya?",
+      "action": "Bandingkan angka dari objek A dan B",
+      "items": ["Output A: 70", "Output B: 80"],
+      "active": [11],
+      "result": "Output: 70 80",
+      "seconds": 9
+    }
+  ]
+}

@@ -29,9 +29,9 @@ export const THEORIES: Record<number,Theory> = {
  'Lambda membuat fungsi singkat dari satu ekspresi. Map menerapkan aturan ke setiap elemen; filter hanya mempertahankan elemen yang lolos. Di Python keduanya mengembalikan iterator sehingga hasil dapat diambil bertahap.',
  'Rekursi memakai fungsi yang sama untuk masalah yang lebih kecil, dengan kasus dasar yang memberi jawaban langsung. Import memakai kemampuan dari modul lain, misalnya akar kuadrat dari math.'
  ],'Gandakan tumpukan 1, 2, 3 menjadi 2, 4, 6. Lalu saring yang minimal 4 sehingga tersisa 4 dan 6.','Filter tidak mengubah nilai elemen. Map tidak otomatis menyaring hasil.','Bagaimana rekursi menghitung tumpukan tanpa berjalan terus?','Kurangi tumpukan pada setiap panggilan. Tumpukan kosong langsung memberi jawaban 0.'),
-8:T('Posisi data di list dan tuple',[
- 'List dan tuple menyimpan elemen berurutan dengan indeks pertama 0. Slicing memakai batas awal inklusif dan batas akhir eksklusif. Unpacking membagikan isi urutan ke beberapa nama.',
- 'List bisa diubah, tuple tidak mengizinkan perubahan slot. Dua nama yang merujuk list yang sama melihat perubahan pada list itu. Slice list memberi wadah baru, tetapi benda di dalamnya tidak disalin mendalam.'
+8:T('List, tuple, dan index',[
+ 'List dan tuple sama-sama koleksi berurutan. Index atau indeks adalah nomor posisi suatu elemen. Posisi pertama bernomor 0, bukan 1. Indeks negatif membaca dari ujung, mulai dari -1 untuk elemen terakhir.',
+ 'List bersifat mutable: posisi tertentu bisa diganti dan koleksi bisa bertambah atau berkurang. Tuple bersifat immutable: isi tiap slot tidak bisa diganti. Keduanya mendukung slicing dan unpacking.'
  ],'Salin roti dan susu dari rak belanja. Ganti susu di rak asli dengan teh. Salinan potongan tetap berisi roti dan susu.','Memberi nama baru pada list belum membuat salinan.','Posisi mana yang diambil dari indeks awal 1 hingga batas akhir 3?','Indeks 1 dan 2. Indeks 3 bukan bagian dari hasil.'),
 9:T('Cari lewat label, kumpulkan yang unik',[
  'Dictionary memasangkan key dengan value. Satu key memiliki satu nilai saat ini. Menulis lagi ke key yang sama mengganti nilai lama. Membaca dengan nilai cadangan tidak otomatis membuat key baru.',

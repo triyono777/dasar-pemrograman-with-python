@@ -1,0 +1,115 @@
+{
+  "id": 8,
+  "title": "Daftar Buku Bisa Berubah, Ukuran Rak Tidak",
+  "theme": "library",
+  "accent": "#9de5bb",
+  "code": [
+    "antre = [\"Ari\", \"Bela\"]",
+    "antre.append(\"Cici\")",
+    "print(antre[-1])",
+    "print(antre[:2])",
+    "",
+    "ukuran_rak = (3, 2)",
+    "kolom, baris = ukuran_rak",
+    "print(kolom * baris)",
+    "print(antre.pop(0))"
+  ],
+  "stdout": "Cici\n['Ari', 'Bela']\n6\nAri\n",
+  "beats": [
+    {
+      "heading": "Tiga kartu, satu rak",
+      "narration": "Di perpustakaan, kartu peminjam bisa datang dan pergi. Tapi ukuran rak tidak ikut berubah. Bagaimana Python menyimpan keduanya?",
+      "caption": "Antrean berubah; ukuran rak tetap.",
+      "action": "Letakkan kartu dari kiri ke kanan",
+      "items": [
+        "Ari",
+        "Bela"
+      ],
+      "active": [
+        1
+      ],
+      "result": "2 peminjam",
+      "seconds": 7
+    },
+    {
+      "heading": "Sisipkan di ujung antrean",
+      "narration": "Cici datang belakangan. Pakai append untuk menaruh kartunya di ujung, tanpa menggeser posisi Ari dan Bela yang sudah menunggu.",
+      "caption": "append menambahkan Cici di ujung.",
+      "action": "Tambahkan satu kartu di kanan",
+      "items": [
+        "Ari",
+        "Bela",
+        "Cici"
+      ],
+      "active": [
+        2
+      ],
+      "result": "3 peminjam",
+      "seconds": 8
+    },
+    {
+      "heading": "Baca ujung dan potong daftar",
+      "narration": "Indeks minus satu melihat kartu terakhir. Potongan sampai indeks dua mengambil kartu pertama dan kedua, tanpa mengambil kartu Cici.",
+      "caption": "[-1] memberi Cici; [:2] memberi Ari dan Bela.",
+      "action": "Lihat Cici, lalu pilih dua terdepan",
+      "items": [
+        "Ari",
+        "Bela",
+        "Cici"
+      ],
+      "active": [
+        3,
+        4
+      ],
+      "result": "Cici · Ari & Bela",
+      "seconds": 9
+    },
+    {
+      "heading": "Ukuran tetap pakai tuple",
+      "narration": "Rak punya tiga kolom dan dua baris. Simpan sebagai tuple agar dua nilai di dalamnya tidak bisa diganti langsung.",
+      "caption": "(3, 2) menyimpan ukuran sebagai tuple.",
+      "action": "Pasangkan ukuran tetap",
+      "items": [
+        "3 kolom",
+        "2 baris"
+      ],
+      "active": [
+        6
+      ],
+      "result": "(3, 2)",
+      "seconds": 8
+    },
+    {
+      "heading": "Buka dua nilai sekaligus",
+      "narration": "Bongkar pasangan itu menjadi kolom dan baris. Sekarang tinggal mengalikan keduanya. Ada enam slot, berapa pun jumlah kartu yang datang.",
+      "caption": "Unpacking lalu kali: 3 × 2 = 6 slot.",
+      "action": "Letakkan enam slot pada rak",
+      "items": [
+        "3 kolom",
+        "2 baris",
+        "6 slot"
+      ],
+      "active": [
+        7,
+        8
+      ],
+      "result": "6 slot",
+      "seconds": 8
+    },
+    {
+      "heading": "Ari dipanggil, siapa berikutnya?",
+      "narration": "Pop pada indeks nol mengambil kartu Ari sekaligus menghapusnya dari list. Yang sekarang berada di paling depan adalah Bela.",
+      "caption": "pop(0) mengambil Ari; Bela jadi yang depan.",
+      "action": "Ambil kartu pertama",
+      "items": [
+        "Bela",
+        "Cici"
+      ],
+      "active": [
+        9
+      ],
+      "result": "Keluar Ari · berikutnya Bela",
+      "seconds": 8
+    }
+  ]
+}

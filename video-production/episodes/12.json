@@ -1,0 +1,88 @@
+{
+  "id": 12,
+  "title": "Satu Tombol Cek Ongkir, Dua Tarif",
+  "theme": "delivery",
+  "accent": "#da8b37",
+  "code": [
+    "class Paket:",
+    "    def __init__(self, dasar):",
+    "        self.dasar = dasar",
+    "    def ongkir(self):",
+    "        return self.dasar",
+    "",
+    "class Kilat(Paket):",
+    "    def __init__(self, dasar, ekstra):",
+    "        super().__init__(dasar)",
+    "        self.ekstra = ekstra",
+    "    def ongkir(self):",
+    "        return self.dasar + self.ekstra",
+    "",
+    "reguler = Paket(10_000)",
+    "kilat = Kilat(10_000, 5_000)",
+    "for paket in [reguler, kilat]:",
+    "    print(paket.ongkir())"
+  ],
+  "stdout": "10000\n15000\n",
+  "beats": [
+    {
+      "heading": "Tombol sama, harga beda",
+      "narration": "Di loket kirim paket, tombol cek ongkirnya sama. Kenapa paket reguler kena sepuluh ribu, tetapi paket kilat lima belas ribu?",
+      "caption": "Tombol cek ongkir sama. Kenapa tarif reguler dan kilat berbeda?",
+      "action": "Letakkan dua paket di loket",
+      "items": ["Reguler", "Kilat"],
+      "active": [17],
+      "result": "Satu tombol cek ongkir",
+      "seconds": 9
+    },
+    {
+      "heading": "Buat aturan dasar",
+      "narration": "Paket reguler menyimpan tarif dasar. Metode ongkir paket ini langsung mengembalikan tarif dasarnya, tanpa menambah biaya lain.",
+      "caption": "Kelas Paket menyimpan tarif dasar dan mengembalikannya.",
+      "action": "Tempel tarif dasar ke paket reguler",
+      "items": ["Reguler", "Rp10.000"],
+      "active": [3, 4, 5],
+      "result": "Reguler: Rp10.000",
+      "seconds": 8
+    },
+    {
+      "heading": "Kilat juga sebuah paket",
+      "narration": "Kelas Kilat mewarisi Paket. Lewat super, aturan pengisian tarif dasar dipakai lagi. Setelah itu, Kilat menyimpan biaya tambahannya.",
+      "caption": "Kilat mewarisi Paket. super() mengisi tarif dasar.",
+      "action": "Gunakan tarif dasar yang sama",
+      "items": ["Kilat", "Dasar 10 ribu", "Ekstra 5 ribu"],
+      "active": [7, 9, 10],
+      "result": "Rp10.000 dasar + Rp5.000 ekstra",
+      "seconds": 10
+    },
+    {
+      "heading": "Kilat punya aturan sendiri",
+      "narration": "Kilat mengganti isi metode ongkir dengan aturan sendiri: tarif dasar ditambah biaya kilat. Nama metodenya tetap sama.",
+      "caption": "Override: ongkir() untuk Kilat menjumlahkan dasar dan ekstra.",
+      "action": "Tambahkan biaya layanan kilat",
+      "items": ["Rp10.000", "Rp5.000", "Rp15.000"],
+      "active": [11, 12],
+      "result": "Kilat: Rp15.000",
+      "seconds": 8
+    },
+    {
+      "heading": "Panggil keduanya dengan cara sama",
+      "narration": "Kasir memanggil metode ongkir untuk setiap paket. Python memilih aturan milik objeknya sendiri, sehingga hasilnya berbeda. Inilah polimorfisme.",
+      "caption": "Satu panggilan paket.ongkir(), aturan mengikuti jenis objek.",
+      "action": "Cek reguler, lalu cek kilat",
+      "items": ["Reguler", "Kilat"],
+      "active": [16, 17],
+      "result": "Output: 10000, lalu 15000",
+      "seconds": 9
+    },
+    {
+      "heading": "Coba terapkan aturan",
+      "narration": "Jika biaya tambahan paket kilat naik menjadi tujuh ribu, angka mana yang berubah? Tarif reguler tetap memakai nilai dasarnya.",
+      "caption": "Jika ekstra kilat Rp7.000, tarif paket mana yang berubah?",
+      "action": "Ubah ekstra, jangan ubah tarif dasar",
+      "items": ["Dasar 10 ribu", "Ekstra 7 ribu"],
+      "active": [14, 15],
+      "result": "Tebak perubahan tarifnya",
+      "seconds": 8
+    }
+  ]
+}

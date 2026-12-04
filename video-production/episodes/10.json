@@ -1,0 +1,129 @@
+{
+  "id": 10,
+  "title": "Cari Paket Tanpa Buka Semua Rak",
+  "theme": "delivery",
+  "accent": "#f9b5a2",
+  "code": [
+    "def cari(data, target):",
+    "    kiri, kanan = 0, len(data) - 1",
+    "    while kiri <= kanan:",
+    "        tengah = (kiri + kanan) // 2",
+    "        if data[tengah] == target:",
+    "            return tengah",
+    "        if data[tengah] < target:",
+    "            kiri = tengah + 1",
+    "        else:",
+    "            kanan = tengah - 1",
+    "    return -1",
+    "",
+    "rak = sorted([42, 14, 56, 28])",
+    "print(cari(rak, 42))",
+    "print(cari(rak, 35))"
+  ],
+  "stdout": "2\n-1\n",
+  "beats": [
+    {
+      "heading": "Paket 42 terselip di mana?",
+      "narration": "Petugas ingin menemukan paket empat puluh dua. Bisa cek dari awal satu per satu, atau gunakan nomor yang sudah terurut.",
+      "caption": "Cari paket 42 tanpa mengecek semua paket.",
+      "action": "Temukan target di rak acak",
+      "items": [
+        "42",
+        "14",
+        "56 → 28"
+      ],
+      "active": [
+        13,
+        14
+      ],
+      "result": "Target: 42",
+      "seconds": 7
+    },
+    {
+      "heading": "Urutkan sebelum membelah",
+      "narration": "Binary search tidak aman pada rak acak. Urutkan dulu agar semua nomor di kiri lebih kecil atau sama dengan yang tengah.",
+      "caption": "Urutkan nomor: 14, 28, 42, 56.",
+      "action": "Susun kotak dari nomor terkecil",
+      "items": [
+        "14",
+        "28",
+        "42 → 56"
+      ],
+      "active": [
+        13
+      ],
+      "result": "[14, 28, 42, 56]",
+      "seconds": 8
+    },
+    {
+      "heading": "Buka kotak tengah",
+      "narration": "Batas awal indeks nol sampai tiga. Titik tengahnya dibulatkan ke bawah menjadi indeks satu. Di sana nomornya dua puluh delapan.",
+      "caption": "Titik tengah indeks 1 berisi nomor 28.",
+      "action": "Sorot kotak nomor 28",
+      "items": [
+        "i=0 · 14",
+        "i=1 · 28",
+        "i=3 · 56"
+      ],
+      "active": [
+        2,
+        3,
+        4
+      ],
+      "result": "Tengah: 28",
+      "seconds": 8
+    },
+    {
+      "heading": "Buang bagian yang mustahil",
+      "narration": "Dua puluh delapan lebih kecil dari target. Lepaskan bagian kiri dan kotak tengah. Pencarian baru mulai dari indeks dua.",
+      "caption": "28 < 42: batas kiri maju ke indeks 2.",
+      "action": "Geser pencarian ke sisi kanan",
+      "items": [
+        "28",
+        "42",
+        "56"
+      ],
+      "active": [
+        7,
+        8
+      ],
+      "result": "Cari di [42, 56]",
+      "seconds": 8
+    },
+    {
+      "heading": "Ketemu pada pembelahan kedua",
+      "narration": "Sekarang tengahnya indeks dua. Nomornya cocok dengan target. Fungsi mengembalikan indeks dua, yaitu posisi ketiga karena hitungannya mulai dari nol.",
+      "caption": "42 ditemukan di indeks 2, posisi ketiga.",
+      "action": "Tarik paket nomor 42 dari rak",
+      "items": [
+        "42",
+        "indeks 2"
+      ],
+      "active": [
+        4,
+        5,
+        6
+      ],
+      "result": "2",
+      "seconds": 8
+    },
+    {
+      "heading": "Kalau paketnya tidak ada?",
+      "narration": "Paket tiga puluh lima tidak ada. Batas kiri akhirnya melewati batas kanan. Fungsi mengembalikan minus satu untuk menandakan tidak ditemukan.",
+      "caption": "Jika batas menyilang, keluarkan -1.",
+      "action": "Tutup pencarian yang sudah kosong",
+      "items": [
+        "Target: 35",
+        "kiri = 2",
+        "kanan = 1"
+      ],
+      "active": [
+        10,
+        3,
+        11
+      ],
+      "result": "kiri > kanan → -1",
+      "seconds": 9
+    }
+  ]
+}

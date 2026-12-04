@@ -1,0 +1,117 @@
+{
+  "id": 7,
+  "title": "Rak Tangga Butuh Berapa Kotak?",
+  "theme": "boxes",
+  "accent": "#ffcc73",
+  "code": [
+    "from math import ceil",
+    "",
+    "def hitung(tingkat):",
+    "    if tingkat == 0:",
+    "        return 0",
+    "    return tingkat + hitung(tingkat - 1)",
+    "",
+    "total = hitung(4)",
+    "print(total, ceil(total / 3))"
+  ],
+  "stdout": "10 4\n",
+  "beats": [
+    {
+      "heading": "Rak empat tingkat",
+      "narration": "Satu kotak di puncak, empat di dasar. Berapa kotak yang harus dibawa untuk membangun rak ini?",
+      "caption": "Berapa kotak untuk rak empat tingkat?",
+      "action": "Mulai dari tingkat paling bawah",
+      "items": [
+        "4 tingkat",
+        "kotak"
+      ],
+      "active": [
+        8
+      ],
+      "result": "Total berapa?",
+      "seconds": 7
+    },
+    {
+      "heading": "Pecah jadi tugas lebih kecil",
+      "narration": "Ambil empat kotak untuk dasar. Sisanya sama persis dengan tugas membuat rak tiga tingkat. Fungsi memanggil dirinya sendiri.",
+      "caption": "Empat kotak, lalu hitung rak tiga tingkat.",
+      "action": "Turunkan satu tingkat tiap langkah",
+      "items": [
+        "4 kotak",
+        "3 kotak",
+        "2 kotak"
+      ],
+      "active": [
+        6
+      ],
+      "result": "4 + hitung(3)",
+      "seconds": 9
+    },
+    {
+      "heading": "Berhenti di tingkat nol",
+      "narration": "Dari rak satu tingkat kita sampai pada nol. Tidak ada lagi kotak yang perlu dihitung. Ini kondisi berhentinya.",
+      "caption": "Tingkat nol mengembalikan nol.",
+      "action": "Hentikan pemanggilan di nol",
+      "items": [
+        "1 kotak",
+        "0 tingkat"
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "result": "hitung(0) = 0",
+      "seconds": 8
+    },
+    {
+      "heading": "Jumlahnya naik kembali",
+      "narration": "Sekarang hasil kembali bertahap. Nol ditambah satu, dua, tiga, lalu empat. Total rak empat tingkat adalah sepuluh kotak.",
+      "caption": "0 + 1 + 2 + 3 + 4 = 10 kotak.",
+      "action": "Gabungkan hasil tiap tingkat",
+      "items": [
+        "1 + 2",
+        "+ 3",
+        "+ 4"
+      ],
+      "active": [
+        6,
+        8
+      ],
+      "result": "10 kotak",
+      "seconds": 9
+    },
+    {
+      "heading": "Jangan tinggalkan satu kotak",
+      "narration": "Satu tas muat tiga kotak. Kalau pembagian menyisakan kotak, fungsi ceil dari modul math membulatkan kebutuhan tas ke atas.",
+      "caption": "Tiga tas penuh, satu tas untuk sisa.",
+      "action": "Bagi isi per tas, lalu bulatkan",
+      "items": [
+        "3 per tas",
+        "1 tersisa"
+      ],
+      "active": [
+        1,
+        9
+      ],
+      "result": "4 tas",
+      "seconds": 9
+    },
+    {
+      "heading": "Kalau tambah satu tingkat?",
+      "narration": "Sebelum mencoba kodenya, tebak jika raknya lima tingkat. Tambah lima kotak: totalnya lima belas, pas masuk ke lima tas.",
+      "caption": "Ubah 4 menjadi 5. Hasilnya 15 kotak, 5 tas.",
+      "action": "Uji: ganti 4 dengan 5 di baris 8",
+      "items": [
+        "5 tingkat",
+        "15 kotak",
+        "5 tas"
+      ],
+      "active": [
+        8,
+        9
+      ],
+      "result": "15 kotak · 5 tas",
+      "seconds": 8
+    }
+  ]
+}

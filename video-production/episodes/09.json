@@ -1,0 +1,117 @@
+{
+  "id": 9,
+  "title": "Satu Kursi, Satu Nama, Dua Hari",
+  "theme": "sport",
+  "accent": "#ffcf76",
+  "code": [
+    "kursi = {\"Ari\": \"A1\", \"Bela\": \"B2\"}",
+    "print(kursi.get(\"Bela\"))",
+    "print(kursi.get(\"Cici\", \"Belum ada\"))",
+    "",
+    "hari1 = set([\"Ari\", \"Ari\", \"Bela\"])",
+    "hari2 = {\"Bela\", \"Cici\"}",
+    "print(sorted(hari1 & hari2))",
+    "print(sorted(hari1 | hari2))"
+  ],
+  "stdout": "B2\nBelum ada\n['Bela']\n['Ari', 'Bela', 'Cici']\n",
+  "beats": [
+    {
+      "heading": "Panitia punya dua catatan",
+      "narration": "Di loket lomba, panitia perlu mencari kursi peserta dan menghitung siapa yang datang. Satu jenis catatan tidak cukup.",
+      "caption": "Catat kursi dan kehadiran dengan cara berbeda.",
+      "action": "Pisahkan daftar kursi dan absensi",
+      "items": [
+        "Ari",
+        "Bela",
+        "Cici"
+      ],
+      "active": [
+        1,
+        5
+      ],
+      "result": "Kursi + kehadiran",
+      "seconds": 7
+    },
+    {
+      "heading": "Cari kursi, bukan urutan",
+      "narration": "Nama peserta menjadi kunci dictionary. Belanya di mana? Tanyakan kuncinya langsung, lalu Python memberikan nilai kursi B dua.",
+      "caption": "Kunci Bela mengarah ke nilai B2.",
+      "action": "Sambungkan nama ke nomor kursi",
+      "items": [
+        "Bela",
+        "B2"
+      ],
+      "active": [
+        1,
+        2
+      ],
+      "result": "B2",
+      "seconds": 8
+    },
+    {
+      "heading": "Kalau nama belum terdaftar",
+      "narration": "Cici datang tanpa kursi yang tercatat. Dengan get, kita bisa menentukan jawaban pengganti ketika namanya tidak ada di dictionary.",
+      "caption": "get memakai nilai pengganti jika kunci absen.",
+      "action": "Tandai Cici belum punya kursi",
+      "items": [
+        "Cici",
+        "belum ada"
+      ],
+      "active": [
+        3
+      ],
+      "result": "Belum ada",
+      "seconds": 8
+    },
+    {
+      "heading": "Ari memindai dua kali",
+      "narration": "Hari pertama Ari masuk dua kali. Setelah daftar scan diubah menjadi set, nama yang sama tetap dihitung satu kali saja.",
+      "caption": "Set menyisakan satu Ari dan satu Bela.",
+      "action": "Gabungkan dua kartu Ari yang sama",
+      "items": [
+        "Ari",
+        "Ari",
+        "Bela"
+      ],
+      "active": [
+        5
+      ],
+      "result": "2 nama unik",
+      "seconds": 8
+    },
+    {
+      "heading": "Siapa hadir dua hari?",
+      "narration": "Operator irisan mencari orang yang ada di kedua set. Bela muncul di hari pertama dan hari kedua, jadi hanya dia.",
+      "caption": "Irisan (&): hanya Bela hadir di kedua hari.",
+      "action": "Cocokkan dua daftar kehadiran",
+      "items": [
+        "hari 1",
+        "Bela",
+        "hari 2"
+      ],
+      "active": [
+        5,
+        6,
+        7
+      ],
+      "result": "['Bela']",
+      "seconds": 8
+    },
+    {
+      "heading": "Siapa hadir minimal sekali?",
+      "narration": "Pakai gabungan untuk mengambil siapa pun yang hadir di salah satu hari. Ari, Bela, Cici masuk. Sorted hanya merapikan tampilan.",
+      "caption": "Gabungan (|): Ari, Bela, dan Cici.",
+      "action": "Gabung dua hari, rapikan tampilannya",
+      "items": [
+        "Ari",
+        "Bela",
+        "Cici"
+      ],
+      "active": [
+        8
+      ],
+      "result": "3 nama unik",
+      "seconds": 8
+    }
+  ]
+}

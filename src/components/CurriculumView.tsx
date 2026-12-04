@@ -10,6 +10,7 @@ import {
   Gamepad2,
   ClipboardCheck,
   Star,
+  Video,
 } from 'lucide-react';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 import { HERO_LAB_IMAGE } from '../data/badgesAndPeers';
@@ -19,6 +20,8 @@ import type { AppProgressState, CurriculumModule } from '../types';
 import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
 import { LessonAnimationView } from './LessonAnimationView';
+import { ModuleVideoPlayer } from './ModuleVideoPlayer';
+import { getModuleVideo } from '../data/moduleVideos';
 import { VisualConceptView } from './VisualConceptView';
 import { VISUAL_LESSONS } from '../data/visualLessons';
 import { MODULE_ANIMATIONS } from '../data/moduleAnimations';
@@ -41,7 +44,7 @@ interface CurriculumViewProps {
   onStartAssessmentForModule: (moduleId: number) => void;
 }
 
-type ModuleSubTab = 'visual' | 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
+type ModuleSubTab = 'visual' | 'animasi' | 'video' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
 export function CurriculumView({
   state,
@@ -53,7 +56,13 @@ export function CurriculumView({
   onCompleteMiniGame,
   onStartAssessmentForModule,
 }: CurriculumViewProps) {
-  const [subTab, setSubTab] = useState<ModuleSubTab>('visual');
+  const [subTab, setSubTab] = useState<ModuleSubTab>(() => {
+    if (typeof window === 'undefined') return 'visual';
+    const params = new URLSearchParams(window.location.search);
+    return params.get('materi') === 'video' &&
+      Number(params.get('modul')) === selectedModuleId &&
+      getModuleVideo(selectedModuleId) ? 'video' : 'visual';
+  });
   const [categoryFilter, setCategoryFilter] = useState<'Semua' | CurriculumModule['category']>('Semua');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
@@ -64,6 +73,7 @@ export function CurriculumView({
   const activeModule =
     CURRICULUM_MODULES.find((m) => m.id === selectedModuleId) ?? CURRICULUM_MODULES[0];
   const animations = MODULE_ANIMATIONS[activeModule.id];
+  const video = getModuleVideo(activeModule.id);
   const visual = VISUAL_LESSONS[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
@@ -323,6 +333,7 @@ export function CurriculumView({
                   ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
                   ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
+                  ...(video ? [{ id: 'video', label: 'Video Modul', icon: Video, done: false } as const] : []),
                   { id: 'lab', label: 'Lab Python', icon: Code2, done: activeProg.labCompleted },
                   { id: 'minigame', label: 'Mini-Game Modul', icon: Gamepad2, done: (activeMiniGameRecord?.stars ?? 0) > 0 },
                   { id: 'checkpoint', label: 'Cek Pemahaman', icon: ClipboardCheck, done: activeProg.checkpointPassed },
@@ -336,6 +347,8 @@ export function CurriculumView({
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    id={t.id === 'video' ? `module-video-tab-${activeModule.id}` : undefined}
+                    aria-controls={t.id === 'video' && active ? `module-video-${activeModule.id}` : undefined}
                     onClick={() => setSubTab(t.id)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       active
@@ -425,6 +438,15 @@ export function CurriculumView({
           )}
 
           {subTab === 'animasi' && animations && <LessonAnimationView key={activeModule.id} scenarios={animations} />}
+
+          {subTab === 'video' && video && (
+            <ModuleVideoPlayer
+              key={activeModule.id}
+              moduleId={activeModule.id}
+              video={video}
+              onOpenAnimation={animations ? () => setSubTab('animasi') : undefined}
+            />
+          )}
 
           {/* Sub-Tab 2: Lab Python Interaktif */}
           {subTab === 'lab' && (

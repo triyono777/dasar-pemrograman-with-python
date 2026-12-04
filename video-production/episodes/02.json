@@ -1,0 +1,113 @@
+{
+  "id": 2,
+  "title": "Kenapa angka dari kotak input belum angka?",
+  "theme": "lab",
+  "accent": "#FFBE79",
+  "code": [
+    "ruang = \"Lab A\"",
+    "teks = input()",
+    "celsius = int(teks)",
+    "fahrenheit = celsius * 9 / 5 + 32",
+    "panas = celsius >= 30",
+    "print(f\"{ruang}: {fahrenheit:.1f} F\")",
+    "print(f\"Panas: {panas}\")"
+  ],
+  "stdout": "Lab A: 77.0 F\nPanas: False\n",
+  "stdin": "25\n",
+  "beats": [
+    {
+      "heading": "Satu suhu, dua jenis nilai",
+      "narration": "Dina mengetik dua puluh lima di layar lab. Bentuknya angka, tapi bagi Python isian itu belum siap dihitung sebagai bilangan.",
+      "caption": "Yang diketik 25, tetapi input() menerimanya sebagai teks.",
+      "action": "Suhu diketik pada panel lab",
+      "items": [
+        "Lab A",
+        "\"25\""
+      ],
+      "active": [
+        1,
+        2
+      ],
+      "result": "Masukan bertipe str",
+      "seconds": 9
+    },
+    {
+      "heading": "Ubah teks menjadi bilangan",
+      "narration": "Masukkan teks tadi ke fungsi int. Sekarang tanda kutipnya tidak ikut: isinya bilangan bulat yang bisa dipakai di dalam rumus.",
+      "caption": "int() mengubah teks \"25\" menjadi bilangan bulat 25.",
+      "action": "Label teks berubah menjadi bilangan",
+      "items": [
+        "\"25\"",
+        "25"
+      ],
+      "active": [
+        3
+      ],
+      "result": "25 bertipe int",
+      "seconds": 9
+    },
+    {
+      "heading": "Konversi satuan suhu",
+      "narration": "Program mengalikan derajat Celsius dengan sembilan, membaginya dengan lima, lalu menambah tiga puluh dua. Hasilnya tujuh puluh tujuh derajat Fahrenheit.",
+      "caption": "Rumus menghasilkan 77,0 Fahrenheit, bertipe float.",
+      "action": "Indikator bergeser ke skala Fahrenheit",
+      "items": [
+        "25 °C",
+        "77.0 °F"
+      ],
+      "active": [
+        4
+      ],
+      "result": "77.0 bertipe float",
+      "seconds": 10
+    },
+    {
+      "heading": "Apakah ruangan panas?",
+      "narration": "Batas yang kita pakai adalah tiga puluh Celsius. Dua puluh lima lebih rendah, jadi penanda panas menyimpan nilai False.",
+      "caption": "25 tidak mencapai batas 30 °C, jadi panas = False.",
+      "action": "Suhu berhenti sebelum batas panas",
+      "items": [
+        "25 °C",
+        "30 °C"
+      ],
+      "active": [
+        5
+      ],
+      "result": "False bertipe bool",
+      "seconds": 9
+    },
+    {
+      "heading": "Pasang hasil di panel",
+      "narration": "F string menggabungkan label ruangan dengan angka suhu. Titik satu ef membuat hasil tampil dengan satu angka di belakang koma.",
+      "caption": "f-string menyisipkan nilai. :.1f menampilkan 1 angka desimal.",
+      "action": "Panel menulis hasil konversi",
+      "items": [
+        "Lab A",
+        "77.0 F",
+        "False"
+      ],
+      "active": [
+        6,
+        7
+      ],
+      "result": "Lab A: 77.0 F",
+      "seconds": 9
+    },
+    {
+      "heading": "Bagaimana kalau tepat di batas?",
+      "narration": "Kalau Dina mengetik tiga puluh, apakah penandanya masih salah? Tidak. Karena batasnya memakai lebih besar atau sama dengan, hasilnya True.",
+      "caption": "Jika input 30, tepat di batas berarti panas = True.",
+      "action": "Indikator menyentuh batas panas",
+      "items": [
+        "30 °C",
+        "True"
+      ],
+      "active": [
+        5,
+        7
+      ],
+      "result": "Jika input 30 → Panas: True",
+      "seconds": 10
+    }
+  ]
+}

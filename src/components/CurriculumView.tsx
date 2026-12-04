@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Clapperboard,
+  Image as ImageIcon,
   BookOpen,
   CheckCircle2,
   Circle,
@@ -18,6 +19,8 @@ import type { AppProgressState, CurriculumModule } from '../types';
 import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
 import { LessonAnimationView } from './LessonAnimationView';
+import { VisualConceptView } from './VisualConceptView';
+import { VISUAL_LESSONS } from '../data/visualLessons';
 import { MODULE_ANIMATIONS } from '../data/moduleAnimations';
 
 interface CurriculumViewProps {
@@ -38,7 +41,7 @@ interface CurriculumViewProps {
   onStartAssessmentForModule: (moduleId: number) => void;
 }
 
-type ModuleSubTab = 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
+type ModuleSubTab = 'visual' | 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
 export function CurriculumView({
   state,
@@ -50,7 +53,7 @@ export function CurriculumView({
   onCompleteMiniGame,
   onStartAssessmentForModule,
 }: CurriculumViewProps) {
-  const [subTab, setSubTab] = useState<ModuleSubTab>('konsep');
+  const [subTab, setSubTab] = useState<ModuleSubTab>('visual');
   const [categoryFilter, setCategoryFilter] = useState<'Semua' | CurriculumModule['category']>('Semua');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
@@ -61,6 +64,7 @@ export function CurriculumView({
   const activeModule =
     CURRICULUM_MODULES.find((m) => m.id === selectedModuleId) ?? CURRICULUM_MODULES[0];
   const animations = MODULE_ANIMATIONS[activeModule.id];
+  const visual = VISUAL_LESSONS[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
     readCompleted: false,
@@ -87,7 +91,7 @@ export function CurriculumView({
 
   const handleSelectModule = (id: number) => {
     onSelectModule(id);
-    setSubTab('konsep');
+    setSubTab(VISUAL_LESSONS[id] ? 'visual' : 'konsep');
   };
 
   const handleCheckCheckpoint = () => {
@@ -316,6 +320,7 @@ export function CurriculumView({
             >
               {(
                 [
+                  ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
                   ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
                   { id: 'lab', label: 'Lab Python', icon: Code2, done: activeProg.labCompleted },
@@ -351,6 +356,10 @@ export function CurriculumView({
               })}
             </div>
           </div>
+
+          {subTab === 'visual' && visual && (
+            <VisualConceptView key={activeModule.id} lesson={visual} moduleId={activeModule.id} onOpenTrace={animations ? () => setSubTab('animasi') : undefined} />
+          )}
 
           {/* Sub-Tab 1: Konsep & Contoh */}
           {subTab === 'konsep' && (

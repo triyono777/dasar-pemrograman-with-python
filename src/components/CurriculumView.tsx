@@ -4,6 +4,7 @@ import {
   Clapperboard,
   Image as ImageIcon,
   BookOpen,
+  BookOpenText,
   CheckCircle2,
   Circle,
   Code2,
@@ -19,6 +20,8 @@ import type { AppProgressState, CurriculumModule } from '../types';
 import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
 import { LessonAnimationView } from './LessonAnimationView';
+import { TheoryView } from './TheoryView';
+import { THEORIES } from '../data/theoryLessons';
 import { VisualConceptView } from './VisualConceptView';
 import { VISUAL_LESSONS } from '../data/visualLessons';
 import { MODULE_ANIMATIONS } from '../data/moduleAnimations';
@@ -41,7 +44,7 @@ interface CurriculumViewProps {
   onStartAssessmentForModule: (moduleId: number) => void;
 }
 
-type ModuleSubTab = 'visual' | 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
+type ModuleSubTab = 'teori' | 'visual' | 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
 export function CurriculumView({
   state,
@@ -65,6 +68,7 @@ export function CurriculumView({
     CURRICULUM_MODULES.find((m) => m.id === selectedModuleId) ?? CURRICULUM_MODULES[0];
   const animations = MODULE_ANIMATIONS[activeModule.id];
   const visual = VISUAL_LESSONS[activeModule.id];
+  const theory = THEORIES[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
     readCompleted: false,
@@ -321,6 +325,7 @@ export function CurriculumView({
               {(
                 [
                   ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
+                  ...(theory ? [{ id: 'teori', label: 'Teori Teks', icon: BookOpenText, done: false } as const] : []),
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
                   ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
                   { id: 'lab', label: 'Lab Python', icon: Code2, done: activeProg.labCompleted },
@@ -360,6 +365,8 @@ export function CurriculumView({
           {subTab === 'visual' && visual && (
             <VisualConceptView key={activeModule.id} lesson={visual} moduleId={activeModule.id} onOpenTrace={animations ? () => setSubTab('animasi') : undefined} />
           )}
+
+          {subTab === 'teori' && theory && <TheoryView key={activeModule.id} theory={theory} id={activeModule.id} onVisual={() => setSubTab('visual')} />}
 
           {/* Sub-Tab 1: Konsep & Contoh */}
           {subTab === 'konsep' && (

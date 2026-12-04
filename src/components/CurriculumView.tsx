@@ -4,6 +4,7 @@ import {
   Clapperboard,
   Image as ImageIcon,
   BookOpen,
+  BookOpenText,
   CheckCircle2,
   Circle,
   Code2,
@@ -21,6 +22,8 @@ import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
 import { LessonAnimationView } from './LessonAnimationView';
 import { ModuleVideoPlayer } from './ModuleVideoPlayer';
+import { TheoryView } from './TheoryView';
+import { THEORIES } from '../data/theoryLessons';
 import { getModuleVideo } from '../data/moduleVideos';
 import { VisualConceptView } from './VisualConceptView';
 import { VISUAL_LESSONS } from '../data/visualLessons';
@@ -44,7 +47,7 @@ interface CurriculumViewProps {
   onStartAssessmentForModule: (moduleId: number) => void;
 }
 
-type ModuleSubTab = 'visual' | 'animasi' | 'video' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
+type ModuleSubTab = 'theory' | 'visual' | 'animasi' | 'video' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
 export function CurriculumView({
   state,
@@ -59,6 +62,7 @@ export function CurriculumView({
   const [subTab, setSubTab] = useState<ModuleSubTab>(() => {
     if (typeof window === 'undefined') return 'visual';
     const params = new URLSearchParams(window.location.search);
+    if (params.get('materi') === 'teori' && Number(params.get('modul')) === selectedModuleId && THEORIES[selectedModuleId]) return 'theory';
     return params.get('materi') === 'video' &&
       Number(params.get('modul')) === selectedModuleId &&
       getModuleVideo(selectedModuleId) ? 'video' : 'visual';
@@ -75,6 +79,7 @@ export function CurriculumView({
   const animations = MODULE_ANIMATIONS[activeModule.id];
   const video = getModuleVideo(activeModule.id);
   const visual = VISUAL_LESSONS[activeModule.id];
+  const theory = THEORIES[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
     readCompleted: false,
@@ -101,7 +106,7 @@ export function CurriculumView({
 
   const handleSelectModule = (id: number) => {
     onSelectModule(id);
-    setSubTab(VISUAL_LESSONS[id] ? 'visual' : 'konsep');
+    if (subTab !== 'theory' || !THEORIES[id]) setSubTab(VISUAL_LESSONS[id] ? 'visual' : 'konsep');
   };
 
   const handleCheckCheckpoint = () => {
@@ -331,6 +336,7 @@ export function CurriculumView({
               {(
                 [
                   ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
+                  ...(theory ? [{ id: 'theory', label: 'Teori Teks', icon: BookOpenText, done: false } as const] : []),
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
                   ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
                   ...(video ? [{ id: 'video', label: 'Video Modul', icon: Video, done: false } as const] : []),
@@ -347,8 +353,8 @@ export function CurriculumView({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    id={t.id === 'video' ? `module-video-tab-${activeModule.id}` : undefined}
-                    aria-controls={t.id === 'video' && active ? `module-video-${activeModule.id}` : undefined}
+                    id={t.id === 'theory' ? `module-theory-tab-${activeModule.id}` : t.id === 'video' ? `module-video-tab-${activeModule.id}` : undefined}
+                    aria-controls={active && t.id === 'theory' ? `module-theory-${activeModule.id}` : active && t.id === 'video' ? `module-video-${activeModule.id}` : undefined}
                     onClick={() => setSubTab(t.id)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                       active
@@ -374,6 +380,10 @@ export function CurriculumView({
             <VisualConceptView key={activeModule.id} lesson={visual} moduleId={activeModule.id} onOpenTrace={animations ? () => setSubTab('animasi') : undefined} />
           )}
 
+          {subTab === 'theory' && theory && (
+            <TheoryView key={activeModule.id} theory={theory} id={activeModule.id} onVisual={() => setSubTab('visual')} />
+          )}
+
           {/* Sub-Tab 1: Konsep & Contoh */}
           {subTab === 'konsep' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-8">
@@ -385,6 +395,8 @@ export function CurriculumView({
                   ))}
                 </ul>
               </div>
+
+              {theory && <button type="button" onClick={() => setSubTab('theory')} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-900 hover:bg-blue-100"><BookOpenText size={16} aria-hidden="true"/> Baca Teori Teks</button>}
 
               {animations && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4">
                 <div><p className="text-sm font-bold text-slate-900">Coba animasi modul ini</p><p className="text-xs text-slate-600">Putar otomatis atau telusuri konsep satu langkah sekali.</p></div>

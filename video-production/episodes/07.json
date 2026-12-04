@@ -111,7 +111,18 @@
         9
       ],
       "result": "15 kotak · 5 tas",
-      "seconds": 8
+      "seconds": 8,
+      "question": {
+        "caption": "Kalau raknya lima tingkat, butuh berapa kotak?",
+        "result": "Total berapa?",
+        "items": [
+          "5 tingkat"
+        ]
+      },
+      "reveal": 0.64,
+      "codeEdits": {
+        "8": "total = hitung(5)"
+      }
     }
   ]
 }

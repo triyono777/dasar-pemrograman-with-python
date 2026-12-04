@@ -90,9 +90,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="case-render-", dir=os.environ.get("CASE_RENDER_SCRATCH") or r) as tmp:
         s = Path(tmp)
         shutil.copyfile(r / "film.jsx", s / "film.jsx")
-        (s / "episode.local.json").write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
+        (s / "episode.local.json").write_text(json.dumps({"episode": e}, ensure_ascii=False), encoding="utf-8")
         (s / "node_modules").symlink_to(root, target_is_directory=True)
-        opt = ["--log=error"]
+        opt = ["--log=error", "--props=" + str(s / "episode.local.json")]
         if args.browser:
             opt.append("--browser-executable=" + str(args.browser.resolve()))
         config = [str(exe), "still" if args.frame is not None else "render", str(s / "film.jsx"), "CaseCode"]

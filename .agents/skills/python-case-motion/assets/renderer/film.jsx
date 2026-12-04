@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill,Composition,registerRoot,useCurrentFrame} from 'remotion';
-import episode from './episode.local.json';
+
 const W=1280,H=720,FPS=24,dark='#172b2c',paper='#fff0d5',mint='#b5d5b6';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>1-(1-clamp(x))**3;
@@ -35,13 +35,38 @@ function Illustration({name,w=270,x=0,y=0,scale=1,angle=0,s=0,a=1,color=paper}){
 function syntax(line){
  return line.split(/(#[^\n]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b\d[\d_.]*\b|\b(?:def|return|for|in|while|if|else|elif|class|try|except|finally|raise|from|import|break|continue|lambda|and|or|not|True|False|None|print|input|range|super|len|sum|int|float|set|list|dict)\b)/g).map((s,i)=><span key={i} style={{color:/^#/.test(s)?'#a8c5b9':/^['"]/.test(s)?'#b9e4af':/^\d/.test(s)?'#ffd78c':/^(print|input|range|super|len|sum|int|float|set|list|dict)$/.test(s)?'#a9dbed':/^(def|return|for|in|while|if|else|elif|class|try|except|finally|raise|from|import|break|continue|lambda|and|or|not|True|False|None)$/.test(s)?'#f7a76c':'#fff3dd'}}>{s}</span>)
 }
-function Film(){
+function RecursionRack({beat,u,answer,accent}){
+  const stage=beat===1?Math.floor(clamp(u*.99)*4):0;
+  const returned=beat===3?Math.floor(clamp(u*1.22)*4):0;
+  const visible=beat===1?4-stage:beat===2?(u<.35?1:0):beat===3?returned:beat===5?(answer?5:0):4;
+  const bags=beat===4||(beat===5&&answer&&u>.87), total=beat===3?[0,1,3,6,10][returned]:null;
+  return <svg viewBox="0 0 360 155" width={360} style={p(50,108)} aria-hidden="true">
+   <path d="M48 141h264" stroke="#9ead93" strokeWidth="4" strokeLinecap="round"/>
+   {bags?(beat===4?[3,3,3,1]:[3,3,3,3,3]).map((n,i)=><g key={i} transform={'translate('+(25+i*63)+' 0)'} opacity={ease(u*5-i*.30)}>
+     <path d="M9 85 15 50h35l6 35-3 38H12z" stroke="#183736" strokeWidth="3" fill="#eac4a3"/>
+     {Array.from({length:n},(_,k)=><rect key={k} x={22} y={83+k*11} width="21" height="8" rx="2" fill="#326959"/>)}
+    </g>):visible===0?<text x="180" y="103" textAnchor="middle" fill="#24493b" fontSize="23" fontWeight="800">{beat===5?'?':'0 kotak'}</text>:
+     Array.from({length:visible},(_,row)=>Array.from({length:row+1},(_,col)=>{
+      let show=!(beat===1&&u<.25&&row===visible-1);
+      return <g key={row*8+col} transform={'translate('+(180-(row+1)*22+col*44)+' '+(134-(visible-row)*23)+')'} opacity={show?1:.48}>
+       <rect width="39" height="20" rx="4" fill={accent} stroke="#274137" strokeWidth="2"/>
+       <path d="M17 1h5v8h-5z" fill="#fff0d5"/>
+      </g>;
+     }))}
+   {total!=null&&<text x="298" y="58" textAnchor="middle" fill="#24493b" fontSize="23" fontWeight="850">Σ {total}</text>}
+  </svg>
+}
+function Film({episode}){
  const t=useCurrentFrame()/FPS;
  const ep=episode, theme=themes[ep.theme]||themes.shop;
  const beatIndex=Math.max(0,ep.beats.findIndex(b=>t<b.end));
  const b=ep.beats[t>=ep.beats.at(-1).end?ep.beats.length-1:beatIndex],j=ep.beats.indexOf(b),q=t-b.start,d=b.end-b.start,u=q/d;
  const bg=j%3===0?dark:paper,ink=j%3===0?paper:dark,accent=ep.accent||theme.color,enter=ease(q/.54);
- const active=b.active, focus=active.length?active[Math.min(active.length-1,Math.floor(clamp(u*.97)*active.length))]:0;
+ const revealed=!b.question||u>=(b.reveal??.6), panel=revealed?b:b.question;
+ const active=revealed?b.active:[], phase=b.question?clamp((u-(b.reveal??.6))/(1-(b.reveal??.6))):u;
+ const focus=active.length?active[Math.min(active.length-1,Math.floor(clamp(phase*.999)*active.length))]:0;
+ const code=ep.code.map((line,i)=>(revealed&&b.codeEdits?.[i+1])||line);
+ const displayResult=ep.id===7&&j===3?[0,1,3,6,10][Math.floor(clamp(u*1.22)*4)]+' kotak':panel.result;
  const scroll=Math.max(0,Math.min(ep.code.length-8,(focus||1)-4));const result=ease((u-.26)*7);
  return <AbsoluteFill style={{background:bg,color:ink,fontFamily:'DejaVu Sans, Arial, sans-serif',overflow:'hidden'}}>
   <div style={{position:'absolute',inset:0,backgroundImage:'radial-gradient(circle, '+ink+'44 1px, transparent 2px)',backgroundSize:'22px 22px',opacity:.27}}/>
@@ -51,25 +76,26 @@ function Film(){
   <section style={{...box(55,173,459,408,'#eae1ba'),color:dark,border:'1px solid #8c9878',boxShadow:'0 8px 0 #2942372d',overflow:'hidden'}}>
     <div style={{...box(17,15,141,30,'#224541',9),textAlign:'center',color:paper,fontSize:14,lineHeight:'30px',fontWeight:850,letterSpacing:1}}>KASUS NYATA</div>
     <div style={{...p(20,63),width:419,fontSize:b.action.length>37?24:27,fontWeight:800,lineHeight:1.1}}>{b.action}</div>
-    <div style={{...box(61,190,337,8,'#879b8290',8)}}/>
-    <Illustration name={theme.icon} x={91+23*(enter-1)} y={103} w={278} s={q*2.1+j*.4} color={theme.color} scale={.88+.12*enter}/>
-    {b.items.map((v,k)=>{const e=ease((q-k*.13)/.53),w=126,gap=9,left=(459-(b.items.length*w+(b.items.length-1)*gap))/2+k*(w+gap);return <div key={k} style={{...box(left,272+18*(1-e),w,45,k===active.indexOf(focus)%b.items.length?'#fff1cf':'#f6eed6',10),border:'1px solid #9ba587',textAlign:'center',lineHeight:'44px',fontSize:v.length>11?16:19,fontWeight:750,opacity:e}}>{v}</div>})}
-    <div style={{...box(16,340+9*(1-result),427,51,'#264540',11),display:'grid',placeItems:'center',fontSize:b.result.length>28?19:24,color:'#fff0d5',fontWeight:850,opacity:result}}>{b.result}</div>
+    {ep.id===7?<RecursionRack beat={j} u={u} answer={revealed} accent={theme.color}/>:<><div style={{...box(61,190,337,8,'#879b8290',8)}}/>
+    <Illustration name={theme.icon} x={91+23*(enter-1)} y={103} w={278} s={q*2.1+j*.4} color={theme.color} scale={.88+.12*enter}/></>}
+    {panel.items.map((v,k)=>{const e=ease((q-k*.13)/.53),w=126,gap=9,left=(459-(panel.items.length*w+(panel.items.length-1)*gap))/2+k*(w+gap);return <div key={k} style={{...box(left,272+18*(1-e),w,45,k===active.indexOf(focus)%panel.items.length?'#fff1cf':'#f6eed6',10),border:'1px solid #9ba587',textAlign:'center',lineHeight:'44px',fontSize:v.length>9?16:19,fontWeight:750,whiteSpace:'nowrap',opacity:e}}>{v}</div>})}
+    <div style={{...box(16,340+9*(1-result),427,51,'#264540',11),display:'grid',placeItems:'center',fontSize:displayResult.length>28?19:24,color:'#fff0d5',fontWeight:850,opacity:result}}>{displayResult}</div>
   </section>
   <svg viewBox="0 0 50 50" width="47" style={p(525,347)}><circle cx="25" cy="25" r={16+7*enter} fill={accent}/><path d="M12 25h26m-9-9 9 9-9 9" fill="none" stroke={dark} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
   <section style={{...box(582,173,643,408,'#132d32'),color:'#f6ecd6',border:'1px solid #85a08a',boxShadow:'0 8px 0 #29423740'}}>
     <div style={{...p(18,18),color:accent,fontWeight:850,letterSpacing:1.6,fontSize:17}}>KODE PYTHON</div>
     <div style={{...p(447,19),width:175,textAlign:'right',color:mint,fontSize:14,fontWeight:700}}>BARIS {focus||'—'} / {ep.code.length}</div>
     <div style={{...p(14,55),width:615,paddingTop:9,borderTop:'1px solid #799b8b55'}}>
-    {ep.code.slice(scroll,scroll+8).map((line,k)=>{const i=scroll+k+1,h=focus===i,related=active.includes(i);return <div key={i} style={{height:38,display:'flex',alignItems:'center',borderLeft:'3px solid '+(h?accent:'transparent'),background:h?'#48604f':related?'#294447':'transparent',borderRadius:5,font:'21px DejaVu Sans Mono,monospace',whiteSpace:'pre'}}>
+    {code.slice(scroll,scroll+8).map((line,k)=>{const i=scroll+k+1,h=focus===i,related=active.includes(i);return <div key={i} style={{height:38,display:'flex',alignItems:'center',borderLeft:'3px solid '+(h?accent:'transparent'),background:h?'#48604f':related?'#294447':'transparent',borderRadius:5,font:'21px DejaVu Sans Mono,monospace',whiteSpace:'pre'}}>
      <span style={{width:42,textAlign:'center',flexShrink:0,color:h?'#ffe8aa':'#b6c7bb',fontSize:14}}>{i}</span><code>{syntax(line)}</code>
     </div>})}
     </div>
   </section>
   <div style={{...p(55,600),width:1170,borderTop:'1px solid '+ink+'44'}}/>
   <div style={{...p(55,635),width:197,display:'flex',gap:6}}>{ep.beats.map((_,k)=><span key={k} style={{height:5,width:25,borderRadius:6,background:k===j?accent:ink+'44'}}/>)}</div>
-  <div style={{...p(229,621),width:941,display:'flex',justifyContent:'center'}}><div style={{background:dark,color:'white',padding:'8px 14px',borderRadius:7,fontSize:26,lineHeight:1.17,fontWeight:700,textAlign:'center'}}>{b.caption}</div></div>
+  <div style={{...p(229,621),width:941,display:'flex',justifyContent:'center'}}><div style={{background:dark,color:'white',padding:'8px 14px',borderRadius:7,fontSize:26,lineHeight:1.17,fontWeight:700,textAlign:'center'}}>{panel.caption}</div></div>
   <div style={box(0,714,W*clamp(t/ep.beats.at(-1).end),6,accent,0)}/>
  </AbsoluteFill>;
 }
-registerRoot(()=> <Composition id="CaseCode" component={Film} width={W} height={H} fps={FPS} durationInFrames={Math.round(episode.beats.at(-1).end*FPS)}/>);
+registerRoot(()=> <Composition id="CaseCode" component={Film} width={W} height={H} fps={FPS}
+ durationInFrames={240} calculateMetadata={({props})=>({durationInFrames:Math.round(props.episode.beats.at(-1).end*FPS)})}/>);

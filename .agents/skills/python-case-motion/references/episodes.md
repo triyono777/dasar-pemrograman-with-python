@@ -24,3 +24,7 @@ python3 "$SKILL/scripts/render.py" episode.json --voice approved.wav --cues cues
 Pass `--verify-code` only on examples you've inspected. Omit it for untrusted source until reviewed. Pass `--browser /path/to/chrome-headless-shell` if the environment uses an existing Chromium installation. Use `--draft` only for a silent visual review. If voice needs music and effects, pre-mix a safe narration track and supply it as `--voice`; do not commit original licensed stock tracks.
 
 For the Python course website, use `public/videos/python-NN.mp4` and `public/videos/python-NN.webp`, then add the exact module ID, title and duration to `src/data/moduleVideos.json` only after those files pass verification. Test that clicking the poster loads the player and seeking works on the published URL. No video should start or download before the user asks to play it.
+
+## Narration without a paid API
+
+For this course, [Tutur v1](https://github.com/faisalburhanudin/tutur/releases/tag/v1) runs on CPU through Piper. Speaker 2 (`1271_1831`) is the tested female voice. For a softer delivery, audition a slightly slower speed (e.g. `--length-scale 1.13`), punctuation for natural pauses, and a small treble cut. Synthesize each beat separately, concatenate with short pauses, and use the cumulative lengths as scene cues. Audition pronunciation of English code terms and verify the reveal timing separately. Credit the model as documented in the course; do not add model weights or unlicensed raw tracks to the site.

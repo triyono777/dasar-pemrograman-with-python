@@ -20,8 +20,13 @@
       "narration": "Mesin kasir membaca jumlah barang dari tombol. Angka tiga berhasil, tetapi pelanggan berikutnya mengetik kata tiga. Apa yang terjadi?",
       "caption": "Ketikan \"3\" dan \"tiga\" bermakna mirip bagi manusia. Bagi Python?",
       "action": "Simulasikan dua pelanggan mengetik",
-      "items": ["Pelanggan A", "Pelanggan B"],
-      "active": [1],
+      "items": [
+        "Pelanggan A",
+        "Pelanggan B"
+      ],
+      "active": [
+        1
+      ],
       "result": "\"3\" lalu \"tiga\"",
       "seconds": 9
     },
@@ -30,8 +35,16 @@
       "narration": "Kasir mencoba mengubah teks angka tiga menjadi bilangan. Konversi berhasil, lalu tiga barang dikali dua ribu menghasilkan enam ribu.",
       "caption": "int(\"3\") berhasil. Tiga barang × Rp2.000 = Rp6.000.",
       "action": "Baca angka dan hitung transaksi A",
-      "items": ["3 barang", "Rp2.000", "Rp6.000"],
-      "active": [2, 3, 4],
+      "items": [
+        "3 barang",
+        "Rp2.000",
+        "Rp6.000"
+      ],
+      "active": [
+        2,
+        3,
+        4
+      ],
       "result": "Output: Total: 6000",
       "seconds": 9
     },
@@ -40,8 +53,13 @@
       "narration": "Pada pelanggan kedua, konversi kata tiga memicu Value Error di baris tiga. Program belum sempat menjalankan perintah mencetak total.",
       "caption": "int(\"tiga\") memicu ValueError di baris 3, sebelum hitung total.",
       "action": "Sorot kotak teks dan lokasi error",
-      "items": ["Teks: tiga", "Baris 3"],
-      "active": [3],
+      "items": [
+        "Teks: tiga",
+        "Baris 3"
+      ],
+      "active": [
+        3
+      ],
       "result": "ValueError di int(teks)",
       "seconds": 9
     },
@@ -50,8 +68,14 @@
       "narration": "Blok except khusus Value Error mengambil alih. Alih-alih membuat program berhenti, kasir menampilkan pesan agar pelanggan memasukkan angka.",
       "caption": "except ValueError menangani input salah dengan pesan yang jelas.",
       "action": "Tampilkan pesan di layar kasir",
-      "items": ["Input salah", "Pesan kasir"],
-      "active": [5, 6],
+      "items": [
+        "Input salah",
+        "Pesan kasir"
+      ],
+      "active": [
+        5,
+        6
+      ],
       "result": "Output: Masukkan angka",
       "seconds": 8
     },
@@ -60,20 +84,46 @@
       "narration": "Bagian finally berjalan ketika transaksi berhasil maupun ketika konversinya gagal. Di sini, keduanya ditutup dengan pesan selesai.",
       "caption": "finally berjalan pada jalur berhasil maupun jalur error.",
       "action": "Akhiri giliran kedua pelanggan",
-      "items": ["A: selesai", "B: selesai"],
-      "active": [7, 8],
+      "items": [
+        "A: selesai",
+        "B: selesai"
+      ],
+      "active": [
+        7,
+        8
+      ],
       "result": "Output: Selesai (untuk tiap input)",
       "seconds": 8
     },
     {
       "heading": "Tebak cabang berikutnya",
       "narration": "Jika pelanggan mengetik angka empat, apakah pesan masukkan angka akan muncul? Periksa dulu apakah teksnya bisa diubah menjadi bilangan.",
-      "caption": "Untuk \"4\", Python masuk jalur total atau pesan input salah?",
+      "caption": "Empat menghasilkan 8000, lalu finally mencetak Selesai.",
       "action": "Uji transaksi baru dengan angka 4",
-      "items": ["Teks: 4", "Rp2.000"],
-      "active": [3, 4, 6],
-      "result": "Tebak output untuk \"4\"",
-      "seconds": 9
+      "items": [
+        "Teks: 4",
+        "Rp2.000"
+      ],
+      "active": [
+        3,
+        4,
+        7,
+        8
+      ],
+      "result": "Total: 8000 · Selesai",
+      "seconds": 9,
+      "question": {
+        "caption": "Untuk \"4\", Python masuk jalur total atau pesan input salah?",
+        "result": "Tebak output untuk \"4\"",
+        "items": [
+          "Teks: 4",
+          "Rp2.000"
+        ]
+      },
+      "reveal": 0.52,
+      "codeEdits": {
+        "1": "for teks in [\"4\"]:"
+      }
     }
   ]
 }

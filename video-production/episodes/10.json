@@ -113,15 +113,16 @@
       "caption": "Jika batas menyilang, keluarkan -1.",
       "action": "Tutup pencarian yang sudah kosong",
       "items": [
-        "target 35",
-        "kiri > kanan"
+        "Target: 35",
+        "kiri = 2",
+        "kanan = 1"
       ],
       "active": [
-        3,
         10,
+        3,
         11
       ],
-      "result": "-1 · tidak ditemukan",
+      "result": "kiri > kanan → -1",
       "seconds": 9
     }
   ]

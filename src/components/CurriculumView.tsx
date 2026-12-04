@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  Clapperboard,
   BookOpen,
   CheckCircle2,
   Circle,
@@ -16,6 +17,8 @@ import { calculateLevelInfo, countCompletedModules, countTotalMiniGameStars } fr
 import type { AppProgressState, CurriculumModule } from '../types';
 import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
+import { LessonAnimationView } from './LessonAnimationView';
+import { MODULE_ANIMATIONS } from '../data/moduleAnimations';
 
 interface CurriculumViewProps {
   state: AppProgressState;
@@ -35,7 +38,7 @@ interface CurriculumViewProps {
   onStartAssessmentForModule: (moduleId: number) => void;
 }
 
-type ModuleSubTab = 'konsep' | 'lab' | 'minigame' | 'checkpoint';
+type ModuleSubTab = 'animasi' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
 export function CurriculumView({
   state,
@@ -57,6 +60,7 @@ export function CurriculumView({
 
   const activeModule =
     CURRICULUM_MODULES.find((m) => m.id === selectedModuleId) ?? CURRICULUM_MODULES[0];
+  const animations = MODULE_ANIMATIONS[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
     readCompleted: false,
@@ -281,7 +285,7 @@ export function CurriculumView({
         </aside>
 
         {/* Right Interactive Module Stage */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 min-w-0 space-y-6">
           {/* Module Header */}
           <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
             <div className="space-y-2">
@@ -313,6 +317,7 @@ export function CurriculumView({
               {(
                 [
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
+                  ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
                   { id: 'lab', label: 'Lab Python', icon: Code2, done: activeProg.labCompleted },
                   { id: 'minigame', label: 'Mini-Game Modul', icon: Gamepad2, done: (activeMiniGameRecord?.stars ?? 0) > 0 },
                   { id: 'checkpoint', label: 'Cek Pemahaman', icon: ClipboardCheck, done: activeProg.checkpointPassed },
@@ -359,6 +364,10 @@ export function CurriculumView({
                 </ul>
               </div>
 
+              {animations && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4">
+                <div><p className="text-sm font-bold text-slate-900">Coba animasi modul ini</p><p className="text-xs text-slate-600">Putar otomatis atau telusuri konsep satu langkah sekali.</p></div>
+                <button type="button" onClick={() => setSubTab('animasi')} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"><Clapperboard size={16} aria-hidden="true"/> Buka Animasi</button>
+              </div>}
               <div className="divide-y divide-slate-100">
                 {activeModule.concepts.map((concept, idx) => (
                   <div key={concept.title} className={`${idx > 0 ? 'pt-7' : ''} pb-7 last:pb-0 space-y-3`}>
@@ -405,6 +414,8 @@ export function CurriculumView({
               </div>
             </div>
           )}
+
+          {subTab === 'animasi' && animations && <LessonAnimationView key={activeModule.id} scenarios={animations} />}
 
           {/* Sub-Tab 2: Lab Python Interaktif */}
           {subTab === 'lab' && (

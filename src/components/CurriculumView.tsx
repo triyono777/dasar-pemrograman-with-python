@@ -49,6 +49,11 @@ interface CurriculumViewProps {
 
 type ModuleSubTab = 'theory' | 'visual' | 'animasi' | 'video' | 'konsep' | 'lab' | 'minigame' | 'checkpoint';
 
+function defaultStage(moduleId: number): ModuleSubTab {
+  if (THEORIES[moduleId]) return 'theory';
+  return VISUAL_LESSONS[moduleId] ? 'visual' : 'konsep';
+}
+
 export function CurriculumView({
   state,
   selectedModuleId,
@@ -60,12 +65,12 @@ export function CurriculumView({
   onStartAssessmentForModule,
 }: CurriculumViewProps) {
   const [subTab, setSubTab] = useState<ModuleSubTab>(() => {
-    if (typeof window === 'undefined') return 'visual';
+    if (typeof window === 'undefined') return defaultStage(selectedModuleId);
     const params = new URLSearchParams(window.location.search);
     if (params.get('materi') === 'teori' && Number(params.get('modul')) === selectedModuleId && THEORIES[selectedModuleId]) return 'theory';
     return params.get('materi') === 'video' &&
       Number(params.get('modul')) === selectedModuleId &&
-      getModuleVideo(selectedModuleId) ? 'video' : 'visual';
+      getModuleVideo(selectedModuleId) ? 'video' : defaultStage(selectedModuleId);
   });
   const [categoryFilter, setCategoryFilter] = useState<'Semua' | CurriculumModule['category']>('Semua');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
@@ -106,7 +111,7 @@ export function CurriculumView({
 
   const handleSelectModule = (id: number) => {
     onSelectModule(id);
-    if (subTab !== 'theory' || !THEORIES[id]) setSubTab(VISUAL_LESSONS[id] ? 'visual' : 'konsep');
+    setSubTab(defaultStage(id));
   };
 
   const handleCheckCheckpoint = () => {
@@ -335,11 +340,11 @@ export function CurriculumView({
             >
               {(
                 [
-                  ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
                   ...(theory ? [{ id: 'theory', label: 'Teori Teks', icon: BookOpenText, done: false } as const] : []),
+                  ...(video ? [{ id: 'video', label: 'Video Modul', icon: Video, done: false } as const] : []),
+                  ...(visual ? [{ id: 'visual', label: 'Konsep Bergambar', icon: ImageIcon, done: false } as const] : []),
                   { id: 'konsep', label: 'Konsep & Contoh', icon: BookOpen, done: activeProg.readCompleted },
                   ...(animations ? [{ id: 'animasi', label: 'Animasi Konsep', icon: Clapperboard, done: false } as const] : []),
-                  ...(video ? [{ id: 'video', label: 'Video Modul', icon: Video, done: false } as const] : []),
                   { id: 'lab', label: 'Lab Python', icon: Code2, done: activeProg.labCompleted },
                   { id: 'minigame', label: 'Mini-Game Modul', icon: Gamepad2, done: (activeMiniGameRecord?.stars ?? 0) > 0 },
                   { id: 'checkpoint', label: 'Cek Pemahaman', icon: ClipboardCheck, done: activeProg.checkpointPassed },

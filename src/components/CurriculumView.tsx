@@ -18,7 +18,7 @@ import type { AppProgressState, CurriculumModule } from '../types';
 import { PythonLab } from './PythonLab';
 import { MiniGamePlayer } from './MiniGamePlayer';
 import { LessonAnimationView } from './LessonAnimationView';
-import { FUNCTION_ANIMATIONS } from '../data/lessonAnimations';
+import { MODULE_ANIMATIONS } from '../data/moduleAnimations';
 
 interface CurriculumViewProps {
   state: AppProgressState;
@@ -60,7 +60,7 @@ export function CurriculumView({
 
   const activeModule =
     CURRICULUM_MODULES.find((m) => m.id === selectedModuleId) ?? CURRICULUM_MODULES[0];
-  const animations = activeModule.id === 6 ? FUNCTION_ANIMATIONS : undefined;
+  const animations = MODULE_ANIMATIONS[activeModule.id];
   const activeProg = state.modules[activeModule.id] ?? {
     moduleId: activeModule.id,
     readCompleted: false,

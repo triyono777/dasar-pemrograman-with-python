@@ -1,0 +1,114 @@
+{
+  "id": 3,
+  "title": "Tujuh belas buku, berapa paket utuh?",
+  "theme": "books",
+  "accent": "#E7BCFF",
+  "code": [
+    "buku = 17",
+    "isi = 5",
+    "print(\"Pembagian:\", buku / isi)",
+    "paket = buku // isi",
+    "sisa = buku % isi",
+    "siap = paket >= 3 and sisa == 0",
+    "print(paket, sisa, siap)"
+  ],
+  "stdout": "Pembagian: 3.4\n3 2 False\n",
+  "beats": [
+    {
+      "heading": "Ada lima buku per paket",
+      "narration": "Perpustakaan akan mengemas tujuh belas buku. Setiap paket harus berisi lima buku. Berapa paket utuh yang benar-benar bisa diberangkatkan?",
+      "caption": "17 buku harus dikemas. Satu paket berisi 5 buku.",
+      "action": "Tumpukan buku masuk ke meja kemas",
+      "items": [
+        "17 buku",
+        "5 per paket"
+      ],
+      "active": [
+        1,
+        2
+      ],
+      "result": "Berapa paket utuh?",
+      "seconds": 8
+    },
+    {
+      "heading": "Pembagian biasa",
+      "narration": "Tujuh belas dibagi lima hasilnya tiga koma empat. Itu jawaban pembagian biasa, tapi panitia tidak bisa menyiapkan nol koma empat paket utuh.",
+      "caption": "/ menghasilkan 3.4, bukan jumlah paket utuh.",
+      "action": "Paket pecahan muncul sebagai gambaran",
+      "items": [
+        "17 ÷ 5",
+        "3.4"
+      ],
+      "active": [
+        3
+      ],
+      "result": "Pembagian: 3.4",
+      "seconds": 9
+    },
+    {
+      "heading": "Hitung yang benar-benar penuh",
+      "narration": "Dua garis miring membagi lalu membulatkan ke bawah. Untuk jumlah buku ini, kita mendapatkan tiga paket utuh yang masing-masing berisi lima buku.",
+      "caption": "// membulatkan hasil bagi ke bawah: 3 paket penuh.",
+      "action": "Tiga paket dikunci setelah terisi",
+      "items": [
+        "Paket 1",
+        "Paket 2",
+        "Paket 3"
+      ],
+      "active": [
+        4
+      ],
+      "result": "3 paket penuh",
+      "seconds": 10
+    },
+    {
+      "heading": "Cari yang belum terkemas",
+      "narration": "Tiga paket menghabiskan lima belas buku. Dua buku tertinggal di meja. Operator modulo, tanda persen, mengambil sisa pembagian itu.",
+      "caption": "% menghasilkan 2 buku sisa.",
+      "action": "Dua buku tersisa digeser ke samping",
+      "items": [
+        "15 dikemas",
+        "2 tersisa"
+      ],
+      "active": [
+        5
+      ],
+      "result": "2 buku tersisa",
+      "seconds": 8
+    },
+    {
+      "heading": "Periksa dua syarat",
+      "narration": "Pengiriman baru siap kalau ada minimal tiga paket dan tidak ada buku tersisa. Syarat pertama benar, syarat kedua salah, jadi hasilnya False.",
+      "caption": "Dengan and, kedua syarat harus benar: True dan False → False.",
+      "action": "Centang syarat paket saja",
+      "items": [
+        "≥ 3 paket",
+        "Sisa bukan 0"
+      ],
+      "active": [
+        6,
+        7
+      ],
+      "result": "3 2 False",
+      "seconds": 10
+    },
+    {
+      "heading": "Kalau tersisa nol?",
+      "narration": "Sekarang coba lima belas buku. Ada tiga paket dan tidak ada sisa. Dua syarat akhirnya terpenuhi, sehingga hasilnya True.",
+      "caption": "Jika 15 buku: 3 paket, 0 sisa, siap dikirim.",
+      "action": "Paket lengkap masuk kendaraan",
+      "items": [
+        "3 paket",
+        "0 sisa",
+        "True"
+      ],
+      "active": [
+        4,
+        5,
+        6
+      ],
+      "result": "Jika 15 buku → 3 0 True",
+      "seconds": 9
+    }
+  ]
+}

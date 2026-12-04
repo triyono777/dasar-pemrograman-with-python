@@ -14,6 +14,7 @@ import {
   saveProgressState,
 } from './data/badgesAndPeers';
 import { evaluateUnlockedBadges } from './engine/gamification';
+import { CURRICULUM_MODULES } from './data/curriculum';
 import { decodeSharedProfilePayload } from './engine/profileShare';
 import type {
   AppProgressState,
@@ -31,7 +32,13 @@ interface RewardToast {
 export default function App() {
   const [state, setState] = useState<AppProgressState>(() => loadProgressState());
   const [activeTab, setActiveTab] = useState<AppTab>('kurikulum');
-  const [selectedModuleId, setSelectedModuleId] = useState<number>(2);
+  const [selectedModuleId, setSelectedModuleId] = useState<number>(() => {
+    if (typeof window === 'undefined') return 2;
+    const requested = new URLSearchParams(window.location.search).get('modul');
+    if (!requested || !/^\d{1,2}$/.test(requested)) return 2;
+    const id = Number(requested);
+    return CURRICULUM_MODULES.some((module) => module.id === id) ? id : 2;
+  });
   const [rekapSubView, setRekapSubView] = useState<'hasil' | 'rekap'>('rekap');
   const [preselectedAssessmentModuleId, setPreselectedAssessmentModuleId] = useState<number | null>(
     null

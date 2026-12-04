@@ -1,0 +1,115 @@
+{
+  "id": 4,
+  "title": "Dua ambang diskon, satu keputusan",
+  "theme": "shop",
+  "accent": "#FFB9BC",
+  "code": [
+    "total = 150_000",
+    "if total >= 200_000:",
+    "    diskon = 20",
+    "elif total >= 100_000:",
+    "    diskon = 10",
+    "else:",
+    "    diskon = 0",
+    "print(f\"Diskon: {diskon}%\")"
+  ],
+  "stdout": "Diskon: 10%\n",
+  "beats": [
+    {
+      "heading": "Kasir memilih satu diskon",
+      "narration": "Total belanja Sinta seratus lima puluh ribu. Di depan kasir ada dua aturan diskon. Aturan mana yang akan terpilih?",
+      "caption": "Total belanja Rp150.000. Diskonnya 20%, 10%, atau 0%?",
+      "action": "Struk belanja masuk ke kasir",
+      "items": [
+        "Rp150.000",
+        "20%",
+        "10%"
+      ],
+      "active": [
+        1
+      ],
+      "result": "Diskon belum dipilih",
+      "seconds": 8
+    },
+    {
+      "heading": "Uji syarat yang paling tinggi",
+      "narration": "Kasir memeriksa dua ratus ribu dulu. Belanja Sinta belum mencapainya, maka Python melewati baris diskon dua puluh persen.",
+      "caption": "Rp150.000 < Rp200.000: blok diskon 20% dilewati.",
+      "action": "Label 20% ditolak di gerbang pertama",
+      "items": [
+        "Rp150.000",
+        "Rp200.000"
+      ],
+      "active": [
+        2
+      ],
+      "result": "Syarat pertama: False",
+      "seconds": 9
+    },
+    {
+      "heading": "Lanjut ke syarat kedua",
+      "narration": "Python lanjut ke elif. Kali ini seratus lima puluh ribu memenuhi minimum seratus ribu. Baris yang menjorok menetapkan diskon sepuluh persen.",
+      "caption": "Rp150.000 ≥ Rp100.000: pilih diskon 10%.",
+      "action": "Voucher 10% menempel di struk",
+      "items": [
+        "Rp150.000",
+        "Rp100.000",
+        "10%"
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "result": "diskon = 10",
+      "seconds": 10
+    },
+    {
+      "heading": "Else tidak ikut dijalankan",
+      "narration": "Else hanya dipakai ketika semua syarat sebelumnya gagal. Karena sudah memilih sepuluh persen, kasir melewati nol persen dan langsung menampilkan hasil.",
+      "caption": "else hanya berlaku jika semua syarat sebelumnya gagal.",
+      "action": "Jalur 0% ditutup; struk akhir muncul",
+      "items": [
+        "Jalur 0%",
+        "Diskon 10%"
+      ],
+      "active": [
+        8
+      ],
+      "result": "Diskon: 10%",
+      "seconds": 10
+    },
+    {
+      "heading": "Jika kedua syarat cocok?",
+      "narration": "Coba total dua ratus lima puluh ribu. Nilainya memenuhi kedua ambang. Apakah kasir menumpuk diskon atau memilih salah satunya?",
+      "caption": "Total Rp250.000 memenuhi dua ambang. Jadi berapa diskonnya?",
+      "action": "Struk baru masuk dengan nilai berbeda",
+      "items": [
+        "Rp250.000",
+        "20%",
+        "10%"
+      ],
+      "active": [
+        2,
+        4
+      ],
+      "result": "Boleh ditumpuk?",
+      "seconds": 9
+    },
+    {
+      "heading": "Yang pertama menang",
+      "narration": "Python berhenti memilih cabang saat menemukan kondisi pertama yang benar. Itulah alasan ambang tertinggi diletakkan di atas. Diskonnya dua puluh persen.",
+      "caption": "Cabang cocok pertama menang: 20%, bukan 30%.",
+      "action": "Voucher 20% menempel; 10% dilewati",
+      "items": [
+        "Rp250.000",
+        "20%"
+      ],
+      "active": [
+        2,
+        3
+      ],
+      "result": "Jika Rp250.000 → Diskon 20%",
+      "seconds": 10
+    }
+  ]
+}

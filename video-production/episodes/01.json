@@ -1,0 +1,107 @@
+{
+  "id": 1,
+  "title": "Bus sudah siap. Berapa jam lagi?",
+  "theme": "road",
+  "accent": "#67D5BA",
+  "code": [
+    "# Asumsikan kecepatan tetap",
+    "jarak = 120",
+    "kecepatan = 40",
+    "waktu = jarak / kecepatan",
+    "print(f\"{waktu:g} jam\")"
+  ],
+  "stdout": "3 jam\n",
+  "beats": [
+    {
+      "heading": "Kapan bus sampai?",
+      "narration": "Bus kelas akan menempuh seratus dua puluh kilometer. Tanpa menunggu sampai tujuan, bisakah kita menghitung berapa lama perjalanannya?",
+      "caption": "Berapa lama untuk menempuh 120 km?",
+      "action": "Bus berhenti di titik awal",
+      "items": [
+        "Bus",
+        "120 km"
+      ],
+      "active": [],
+      "result": "Jam tiba belum diketahui",
+      "seconds": 8
+    },
+    {
+      "heading": "Catat masukan",
+      "narration": "Peta memberi jarak seratus dua puluh kilometer. Kita anggap bus bergerak tetap empat puluh kilometer per jam, tanpa berhenti.",
+      "caption": "Masukan: jarak 120 km dan kecepatan 40 km/jam.",
+      "action": "Peta dan speedometer disandingkan",
+      "items": [
+        "120 km",
+        "40 km/jam"
+      ],
+      "active": [
+        2,
+        3
+      ],
+      "result": "Dua masukan siap",
+      "seconds": 9
+    },
+    {
+      "heading": "Jalankan langkah hitung",
+      "narration": "Python sudah tahu jarak dan kecepatan. Sekarang ia membagi jarak dengan kecepatan, seperti mengisi lintasan dengan ruas empat puluh kilometer.",
+      "caption": "Proses: jarak ÷ kecepatan.",
+      "action": "Lintasan terbagi menjadi tiga ruas",
+      "items": [
+        "40 km",
+        "40 km",
+        "40 km"
+      ],
+      "active": [
+        4
+      ],
+      "result": "120 ÷ 40 = 3",
+      "seconds": 9
+    },
+    {
+      "heading": "Tampilkan hasil",
+      "narration": "Angka tiga sudah dihitung, tapi belum terlihat oleh penumpang. Baris print mengirim perkiraan durasi ke layar agar semua bisa membacanya.",
+      "caption": "Keluaran: 3 jam. Baris print menampilkannya.",
+      "action": "Durasi muncul pada papan bus",
+      "items": [
+        "Papan jadwal",
+        "3 jam"
+      ],
+      "active": [
+        5
+      ],
+      "result": "3 jam",
+      "seconds": 9
+    },
+    {
+      "heading": "Coba kecepatan lain",
+      "narration": "Kalau jaraknya tetap, tapi bus melaju enam puluh kilometer per jam, baris mana yang berubah? Coba jawab sebelum hasilnya muncul.",
+      "caption": "Jika kecepatannya 60 km/jam, ubah baris mana?",
+      "action": "Ganti angka pada speedometer",
+      "items": [
+        "120 km",
+        "60 km/jam"
+      ],
+      "active": [
+        3
+      ],
+      "result": "Berapa jam?",
+      "seconds": 8
+    },
+    {
+      "heading": "Algoritmanya tetap sama",
+      "narration": "Ubah nilai kecepatan menjadi enam puluh. Masukan berganti, urutannya tetap: terima data, bagi, lalu tampilkan hasil. Durasi barunya dua jam.",
+      "caption": "Ganti kecepatan saja. Dengan langkah yang sama, hasilnya 2 jam.",
+      "action": "Lintasan menjadi dua ruas 60 km",
+      "items": [
+        "60 km",
+        "60 km"
+      ],
+      "active": [
+        4,
+        5
+      ],
+      "result": "Jika 60 km/jam → 2 jam",
+      "seconds": 9
+    }
+  ]
+}

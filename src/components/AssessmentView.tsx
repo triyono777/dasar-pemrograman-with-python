@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, FileCheck2 } from 'lucide-react';
 import { EXTRA_ASSESSMENTS } from '../data/practiceQuestions';
 import { ASSESSMENT_QUESTIONS } from '../data/assessments';
 import { CURRICULUM_MODULES } from '../data/curriculum';
+import { countdownSeconds, formatTimer, readAssessmentClock } from '../engine/assessmentClock';
 import { gradeAssessment } from '../engine/gamification';
 import type { AssessmentAttempt, AssessmentMode, AssessmentQuestion } from '../types';
+
+type TimerMode = 'mundur' | 'berjalan';
 
 interface AssessmentViewProps {
   preselectedModuleId?: number | null;
@@ -20,16 +23,20 @@ export function AssessmentView({
   const [selectedModuleIds, setSelectedModuleIds] = useState<number[]>(() =>
     preselectedModuleId ? [preselectedModuleId] : [1, 2, 3]
   );
+  const [timerMode, setTimerMode] = useState<TimerMode | null>(null);
+  const finishedExam = useRef(false);
   const [activeExam, setActiveExam] = useState<{
     mode: AssessmentMode;
     title: string;
     questions: AssessmentQuestion[];
     startedAtMs: number;
+    limitSeconds: number | null;
   } | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const selectedCount = ASSESSMENT_QUESTIONS.filter(q => selectedModuleIds.includes(q.moduleId)).length;
-  const [elapsedSec, setElapsedSec] = useState(0);
+  const [clockMs, setClockMs] = useState(0);
+  const [timerError, setTimerError] = useState(false);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,14 +47,22 @@ export function AssessmentView({
 
   useEffect(() => {
     if (!activeExam) return;
-    const timer = window.setInterval(() => {
-      setElapsedSec(Math.floor((Date.now() - activeExam.startedAtMs) / 1000));
-    }, 1000);
-    return () => window.clearInterval(timer);
+    const update = () => setClockMs(Date.now());
+    const timer = window.setInterval(update, 250);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
   }, [activeExam]);
 
   const startExam = (mode: AssessmentMode) => {
     setValidationMsg(null);
+    if (!timerMode) {
+      setTimerError(true);
+      document.getElementById('assessment-timer-mundur')?.focus();
+      return;
+    }
     let questions: AssessmentQuestion[] = [];
     let title = '';
 
@@ -81,12 +96,15 @@ export function AssessmentView({
 
     setAnswers({});
     setCurrentIdx(0);
-    setElapsedSec(0);
+    const startedAtMs = Date.now();
+    finishedExam.current = false;
+    setClockMs(startedAtMs);
     setActiveExam({
       mode,
       title,
       questions,
-      startedAtMs: Date.now(),
+      startedAtMs,
+      limitSeconds: timerMode === 'mundur' ? countdownSeconds(mode, questions.length) : null,
     });
     onClearPreselected?.();
   };
@@ -98,39 +116,42 @@ export function AssessmentView({
     );
   };
 
-  const handleSubmitExam = (forceSubmit = false) => {
-    if (!activeExam) return;
+  const handleSubmitExam = useCallback((forceSubmit = false) => {
+    if (!activeExam || finishedExam.current) return;
+    const nowMs = Date.now();
+    const clock = readAssessmentClock(activeExam.startedAtMs, nowMs, activeExam.limitSeconds);
     const unansweredCount = activeExam.questions.filter((q) => answers[q.id] === undefined).length;
-    if (unansweredCount > 0 && !forceSubmit) {
+    if (unansweredCount > 0 && !forceSubmit && !clock.expired) {
       setValidationMsg(
         `Masih ada ${unansweredCount} soal yang belum dijawab. Lengkapi seluruh soal atau klik "Kumpulkan Sekarang" untuk tetap mengakhiri.`
       );
       return;
     }
 
+    finishedExam.current = true;
     const attempt = gradeAssessment({
-      id: `att-${Date.now()}`,
+      id: `att-${nowMs}`,
       mode: activeExam.mode,
       title: activeExam.title,
       questions: activeExam.questions,
       selectedIndices: answers,
-      durationSeconds: Math.max(1, Math.floor((Date.now() - activeExam.startedAtMs) / 1000)),
+      durationSeconds: Math.max(1, clock.elapsedSeconds),
       completedAt: new Date().toISOString(),
     });
 
     setActiveExam(null);
     setValidationMsg(null);
     onFinishAttempt(attempt);
-  };
+  }, [activeExam, answers, onFinishAttempt]);
 
-  const formatTimer = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
+  const clock = activeExam ? readAssessmentClock(activeExam.startedAtMs, clockMs, activeExam.limitSeconds) : null;
+  const expired = clock?.expired ?? false;
+  useEffect(() => {
+    if (expired) handleSubmitExam(true);
+  }, [expired, handleSubmitExam]);
 
   // Active Exam Screen
-  if (activeExam) {
+  if (activeExam && clock) {
     const q = activeExam.questions[currentIdx];
     const mod = CURRICULUM_MODULES.find((m) => m.id === q.moduleId);
     const answeredCount = Object.keys(answers).length;
@@ -146,17 +167,24 @@ export function AssessmentView({
             </h1>
           </div>
 
-          <div className="flex items-center gap-5 text-sm tabular-nums">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-sm tabular-nums">
             <span className="text-slate-600">
               Terjawab: <strong className="text-slate-900">{answeredCount}/{activeExam.questions.length}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-slate-800 font-semibold">
-              <Clock className="w-4 h-4 text-blue-700" />
-              {formatTimer(elapsedSec)}
-            </span>
+            <div className={`flex items-center gap-1.5 font-semibold ${clock.remainingSeconds !== null && clock.remainingSeconds <= 60 ? 'text-amber-800' : 'text-slate-800'}`}>
+              <Clock aria-hidden="true" className="w-4 h-4" />
+              <span>{clock.remainingSeconds === null ? 'Waktu berjalan' : 'Sisa waktu'}</span>
+              <span role="timer" className="font-mono">{formatTimer(clock.remainingSeconds ?? clock.elapsedSeconds)}</span>
+            </div>
             <button
               type="button"
-              onClick={() => setActiveExam(null)}
+              onClick={() => {
+                if (readAssessmentClock(activeExam.startedAtMs, Date.now(), activeExam.limitSeconds).expired) {
+                  handleSubmitExam(true);
+                } else {
+                  setActiveExam(null);
+                }
+              }}
               className="text-xs font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap"
             >
               Batalkan
@@ -217,6 +245,10 @@ export function AssessmentView({
                   role="radio"
                   aria-checked={chosen}
                   onClick={() => {
+                    if (readAssessmentClock(activeExam.startedAtMs, Date.now(), activeExam.limitSeconds).expired) {
+                      handleSubmitExam(true);
+                      return;
+                    }
                     setAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
                     setValidationMsg(null);
                   }}
@@ -306,12 +338,40 @@ export function AssessmentView({
         </p>
       </div>
 
+      <fieldset className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <legend className="px-2 text-base font-bold text-slate-900">Pilih mode waktu</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            ['mundur', 'Waktu Mundur', 'Ada batas waktu. Jawaban otomatis dikumpulkan saat waktu habis.'],
+            ['berjalan', 'Waktu Berjalan', 'Mulai dari 00:00 dan catat lama pengerjaan tanpa batas waktu.'],
+          ] as const).map(([value, label, description]) => (
+            <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 ${timerMode === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-slate-400'}`}>
+              <input
+                id={`assessment-timer-${value}`}
+                type="radio"
+                name="assessment-timer"
+                value={value}
+                checked={timerMode === value}
+                onChange={() => { setTimerMode(value); setTimerError(false); }}
+                aria-describedby={`assessment-timer-description-${value}`}
+                className="mt-1 accent-blue-700"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                <span id={`assessment-timer-description-${value}`} className="text-xs text-slate-600">{description}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {timerError && <p role="alert" className="mt-3 text-sm text-red-700">Pilih mode waktu terlebih dahulu.</p>}
+      </fieldset>
+
       {/* 3 Assessment Mode Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Mode 1: Kuis Cepat */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-6">
           <div className="space-y-2.5">
-            <p className="text-xs font-medium text-blue-700">6 Soal · ~5 Menit · +120 XP</p>
+            <p className="text-xs font-medium text-blue-700">6 Soal · {timerMode === 'mundur' ? 'Batas 5 menit' : '±5 menit'} · +120 XP</p>
             <h2 className="text-lg font-bold text-slate-900">Asesmen Cepat Inti</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               Evaluasi ringkas mencakup algoritma, tipe data, operator, percabangan, perulangan, dan list/tuple. Cocok untuk pemanasan harian.
@@ -329,7 +389,7 @@ export function AssessmentView({
         {/* Mode 2: Ujian Komprehensif 13 Modul */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-6">
           <div className="space-y-2.5">
-            <p className="text-xs font-medium text-emerald-700">26 Soal · ~30 Menit</p>
+            <p className="text-xs font-medium text-emerald-700">26 Soal · {timerMode === 'mundur' ? 'Batas 30 menit' : '±30 menit'}</p>
             <h2 className="text-lg font-bold text-slate-900">Ujian Komprehensif 13 Modul</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               Mewakili seluruh 13 materi mata kuliah Dasar Pemrograman dari Modul 01 hingga Modul 13 untuk memetakan penguasaan akhir mahasiswa.
@@ -348,7 +408,7 @@ export function AssessmentView({
         <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
             <p className="text-xs font-medium text-slate-600">
-              {selectedCount} Soal Terpilih · Kustom
+              {selectedCount} Soal Terpilih{timerMode === 'mundur' && selectedCount > 0 ? ` · Batas ${selectedCount} menit` : ''}
             </p>
             <h2 className="text-lg font-bold text-slate-900">Asesmen Fokus Modul</h2>
             <p className="text-sm text-slate-600 leading-relaxed">

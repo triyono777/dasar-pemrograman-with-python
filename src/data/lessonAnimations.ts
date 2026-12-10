@@ -8,6 +8,7 @@ export type TraceStep = {
 export type LessonScenario = {
   id: string; label: string; summary: string; code: string; steps: TraceStep[];
   check: { question: string; options: string[]; answer: number; explanation: string };
+  prediction?: LessonScenario['check'];
 };
 
 export const n = (label: string, value?: string, tone?: TraceTone): TraceNode => ({ label, value, tone });

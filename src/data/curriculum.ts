@@ -1,6 +1,7 @@
+import { EXTRA_CHECKPOINTS } from './practiceQuestions';
 import type { CurriculumModule } from '../types';
 
-export const CURRICULUM_MODULES: CurriculumModule[] = [
+const BASE_CURRICULUM_MODULES: CurriculumModule[] = [
   {
     id: 1,
     slug: 'konsep-dasar-algoritma',
@@ -1236,3 +1237,7 @@ print(hasil)`,
     miniGameId: 'mg-13',
   },
 ];
+
+export const CURRICULUM_MODULES = BASE_CURRICULUM_MODULES.map(module => ({
+  ...module, checkpoints: [...module.checkpoints, ...(EXTRA_CHECKPOINTS[module.id] ?? [])],
+}));

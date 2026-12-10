@@ -536,9 +536,12 @@ export function CurriculumView({
                     Cek Pemahaman Modul {String(activeModule.id).padStart(2, '0')}
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Jawab kedua pertanyaan singkat berikut dengan benar untuk menuntaskan modul (+40 XP).
+                    Jawab semua {activeModule.checkpoints.length} soal dengan benar untuk menuntaskan modul (+40 XP). Pembahasan muncul setelah jawaban diperiksa.
                   </p>
                 </div>
+                {checkpointChecked[activeModule.id] && <span role="status" className="text-sm font-semibold text-slate-800">
+                  Skor {activeModule.checkpoints.filter(q => checkpointPicks[`${activeModule.id}-${q.id}`] === q.correctIndex).length}/{activeModule.checkpoints.length}
+                </span>}
                 {activeProg.checkpointPassed && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                     <CheckCircle2 className="w-4 h-4" />
@@ -558,6 +561,7 @@ export function CurriculumView({
                       <p className="text-sm font-semibold text-slate-900">
                         {qIdx + 1}. {q.prompt}
                       </p>
+                      {q.code && <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 text-sm text-slate-100"><code>{q.code}</code></pre>}
                       <div className="space-y-2">
                         {q.options.map((opt, oIdx) => {
                           const selected = chosen === oIdx;
@@ -576,6 +580,7 @@ export function CurriculumView({
                           return (
                             <button
                               key={opt}
+                              aria-pressed={selected}
                               type="button"
                               onClick={() => {
                                 setCheckpointPicks((prev) => ({ ...prev, [pickKey]: oIdx }));

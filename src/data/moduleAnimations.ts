@@ -1,3 +1,4 @@
+import { PRACTICE_SCENARIOS } from './practiceScenarios';
 import { FUNCTION_ANIMATIONS, lane, n, step } from './lessonAnimations';
 import type { LessonScenario, TraceTone } from './lessonAnimations';
 
@@ -307,4 +308,7 @@ const foundations: Record<number, LessonScenario[]> = {
   ],
 };
 
-export const MODULE_ANIMATIONS: Record<number, LessonScenario[]> = { ...foundations, 6: FUNCTION_ANIMATIONS, ...advanced };
+const baseAnimations: Record<number, LessonScenario[]> = { ...foundations, 6: FUNCTION_ANIMATIONS, ...advanced };
+export const MODULE_ANIMATIONS: Record<number, LessonScenario[]> = Object.fromEntries(
+  Object.entries(baseAnimations).map(([id, scenarios]) => [id, [...scenarios, PRACTICE_SCENARIOS[Number(id)]]]),
+);

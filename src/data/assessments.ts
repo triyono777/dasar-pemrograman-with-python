@@ -1,3 +1,4 @@
+import { EXTRA_ASSESSMENTS } from './practiceQuestions';
 import type { AssessmentQuestion } from '../types';
 
 export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
@@ -318,4 +319,5 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
     correctIndex: 0,
     explanation: 'SyntaxError terdeteksi saat parsing kode; Logic Bug memerlukan penelusuran alur data (tracing) karena program tetap berjalan normal.',
   },
+  ...EXTRA_ASSESSMENTS,
 ];

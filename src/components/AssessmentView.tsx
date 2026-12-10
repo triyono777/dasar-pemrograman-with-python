@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Clock, FileCheck2 } from 'lucide-react';
+import { EXTRA_ASSESSMENTS } from '../data/practiceQuestions';
 import { ASSESSMENT_QUESTIONS } from '../data/assessments';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 import { gradeAssessment } from '../engine/gamification';
@@ -27,6 +28,7 @@ export function AssessmentView({
   } | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const selectedCount = ASSESSMENT_QUESTIONS.filter(q => selectedModuleIds.includes(q.moduleId)).length;
   const [elapsedSec, setElapsedSec] = useState(0);
   const [validationMsg, setValidationMsg] = useState<string | null>(null);
 
@@ -69,10 +71,11 @@ export function AssessmentView({
         .join(', ');
       title = `Asesmen Fokus Modul (${labels})`;
     } else {
-      // 13 comprehensive questions: 1 from every single module 1..13
-      questions = CURRICULUM_MODULES.map(
-        (m) => ASSESSMENT_QUESTIONS.find((q) => q.moduleId === m.id)!
-      ).filter(Boolean);
+      // One original item and one new transfer item from each module.
+      questions = CURRICULUM_MODULES.flatMap(m => [
+        ASSESSMENT_QUESTIONS.find(q => q.moduleId === m.id),
+        EXTRA_ASSESSMENTS.find(q => q.moduleId === m.id),
+      ]).filter((q): q is AssessmentQuestion => Boolean(q));
       title = 'Ujian Komprehensif 13 Modul';
     }
 
@@ -326,7 +329,7 @@ export function AssessmentView({
         {/* Mode 2: Ujian Komprehensif 13 Modul */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-6">
           <div className="space-y-2.5">
-            <p className="text-xs font-medium text-emerald-700">13 Soal · ~15 Menit · +260 XP</p>
+            <p className="text-xs font-medium text-emerald-700">26 Soal · ~30 Menit</p>
             <h2 className="text-lg font-bold text-slate-900">Ujian Komprehensif 13 Modul</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               Mewakili seluruh 13 materi mata kuliah Dasar Pemrograman dari Modul 01 hingga Modul 13 untuk memetakan penguasaan akhir mahasiswa.
@@ -345,7 +348,7 @@ export function AssessmentView({
         <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
             <p className="text-xs font-medium text-slate-600">
-              {selectedModuleIds.length * 2} Soal Terpilih · Kustom
+              {selectedCount} Soal Terpilih · Kustom
             </p>
             <h2 className="text-lg font-bold text-slate-900">Asesmen Fokus Modul</h2>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -370,7 +373,7 @@ export function AssessmentView({
               Pilih Modul untuk Asesmen Fokus
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Setiap modul menyediakan 2 soal analisis kode &amp; konsep.
+              Setiap modul menyediakan 6 soal analisis kode dan konsep. Pembahasan tersedia setelah dikumpulkan.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs">

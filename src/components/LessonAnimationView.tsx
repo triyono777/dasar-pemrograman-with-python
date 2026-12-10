@@ -33,6 +33,7 @@ function TracePlayer({ scenario }: { scenario: LessonScenario }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [pick, setPick] = useState<number | null>(null);
+  const [predictionPick, setPredictionPick] = useState<number | null>(null);
   const id = useId();
   const reduce = useReducedMotion();
   const last = scenario.steps.length - 1;
@@ -70,6 +71,16 @@ function TracePlayer({ scenario }: { scenario: LessonScenario }) {
 
   return <>
     <p className="trace-intro">{scenario.summary}</p>
+    {scenario.prediction && <section className="trace-check" aria-label="Prediksi sebelum menjalankan">
+      <p className="trace-eyebrow">TEBAK DULU</p>
+      <h4>{scenario.prediction.question}</h4>
+      <div className="trace-scenarios" role="group" aria-label="Pilihan prediksi">
+        {scenario.prediction.options.map((answer,k)=><button type="button" key={k} aria-pressed={predictionPick===k} onClick={()=>setPredictionPick(k)}>{answer}</button>)}
+      </div>
+      {predictionPick !== null && <p role="status">{index===last
+        ? (predictionPick===scenario.prediction.answer ? 'Prediksi tepat. ' : 'Prediksi belum tepat. ')+scenario.prediction.explanation
+        : 'Prediksi dicatat. Telusuri sampai langkah terakhir untuk mengeceknya.'}</p>}
+    </section>}
     <div className="trace-controls">
       <button type="button" aria-label="Langkah sebelumnya" disabled={index === 0} onClick={() => seek(index - 1)}><ChevronLeft size={17} aria-hidden="true"/> <span>Sebelumnya</span></button>
       <button type="button" className="trace-play" onClick={toggle}>{playing ? <Pause size={17} aria-hidden="true"/> : <Play size={17} aria-hidden="true"/>}{playing ? 'Jeda' : 'Putar Otomatis'}</button>

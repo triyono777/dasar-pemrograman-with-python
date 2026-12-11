@@ -32,6 +32,7 @@ import {
   buildProfileShareUrl,
   buildSharedProfilePayload,
   MAX_BIO_LENGTH,
+  MAX_SHARE_NICKNAME_LENGTH,
   processProfilePhotoFile,
   renderProfileCardPng,
   validateProfileInput,
@@ -288,6 +289,7 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
 
   // Share Modal State
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareNickname, setShareNickname] = useState('');
   const [copiedMode, setCopiedMode] = useState<'link' | 'text' | 'native' | null>(null);
   const [downloadingCard, setDownloadingCard] = useState(false);
 
@@ -329,8 +331,8 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
   const currentRank = leaderboardRows.find((r) => r.isCurrentUser)?.rank ?? 1;
 
   const sharePayload = useMemo(
-    () => buildSharedProfilePayload(state, currentRank),
-    [state, currentRank]
+    () => buildSharedProfilePayload(state, shareNickname),
+    [state, shareNickname]
   );
 
   const shareUrl = useMemo(() => {
@@ -339,8 +341,8 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
   }, [sharePayload]);
 
   const shareSummaryText = useMemo(
-    () => buildProfileShareText(sharePayload, leaderboardRows.length, shareUrl),
-    [sharePayload, leaderboardRows.length, shareUrl]
+    () => buildProfileShareText(sharePayload, shareUrl),
+    [sharePayload, shareUrl]
   );
 
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -402,7 +404,7 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `Profil PyDasar Studio — ${state.profile.name}`,
+          title: `Profil PyDasar Studio — ${sharePayload.nickname}`,
           text: shareSummaryText,
           url: shareUrl,
         });
@@ -419,13 +421,10 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
   const handleDownloadCard = async () => {
     setDownloadingCard(true);
     try {
-      const cardPhoto =
-        state.profile.photoDataUrl ||
-        (state.profile.avatarId === 'student' && !avatarImgFailed ? STUDENT_AVATAR_IMAGE : undefined);
-      const pngUrl = await renderProfileCardPng(sharePayload, cardPhoto);
+      const pngUrl = await renderProfileCardPng(sharePayload);
       const a = document.createElement('a');
       a.href = pngUrl;
-      a.download = `kartu-profil-${state.profile.nim || 'pydasar'}.png`;
+      a.download = 'kartu-progres-pydasar.png';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -562,12 +561,11 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
             </button>
             <button
               type="button"
-              onClick={handleDownloadCard}
-              disabled={downloadingCard}
+              onClick={() => setShareOpen(true)}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
-              {downloadingCard ? 'Membuat...' : 'Kartu PNG'}
+              Kartu PNG
             </button>
           </div>
         </div>
@@ -859,14 +857,14 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
           aria-labelledby="share-profile-title"
           className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4"
         >
-          <div className="bg-white border border-slate-200 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] shadow-2xl overflow-y-auto">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
               <div>
                 <h2 id="share-profile-title" className="text-base font-bold text-slate-900">
                   Bagikan Profil Belajar
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Bagikan tautan profil, salin ringkasan teks, atau unduh kartu profil PNG beserta fotomu.
+                  Tautan, ringkasan, dan kartu PNG hanya berisi nama panggilan dan progres. Data profil pribadi tidak ikut.
                 </p>
               </div>
               <button
@@ -880,37 +878,34 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
             </div>
 
             <div className="p-6 space-y-5">
+              <div className="space-y-1.5">
+                <label htmlFor="share-nickname" className="block text-sm font-semibold text-slate-800">
+                  Nama panggilan untuk dibagikan
+                </label>
+                <input
+                  id="share-nickname"
+                  value={shareNickname}
+                  onChange={event => { setShareNickname(event.target.value); setCopiedMode(null); }}
+                  maxLength={MAX_SHARE_NICKNAME_LENGTH}
+                  placeholder="Pelajar Python"
+                  aria-describedby="share-nickname-help"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+                <p id="share-nickname-help" className="text-xs text-slate-600">
+                  Boleh dikosongkan. Jangan isi nama lengkap, NIM, atau email.
+                </p>
+              </div>
+
               {/* Visual Profile Card Preview */}
               <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
                 <div className="bg-slate-900 px-5 py-3 flex items-center justify-between text-xs">
                   <span className="font-semibold text-blue-300">PyDasar Studio · Kartu Profil</span>
                   <span className="font-mono text-slate-300 tabular-nums">
-                    Peringkat #{sharePayload.rank} · Lv. {sharePayload.level}
+                    Level {sharePayload.level}
                   </span>
                 </div>
                 <div className="p-5 bg-white space-y-4">
-                  <div className="flex items-center gap-4">
-                    {renderAvatar(
-                      state.profile.avatarId,
-                      state.profile.photoDataUrl,
-                      'w-16 h-16',
-                      state.profile.name
-                    )}
-                    <div className="min-w-0">
-                      <p className="text-lg font-bold text-slate-900 truncate">{sharePayload.name}</p>
-                      <p className="text-xs font-mono text-slate-500 tabular-nums">
-                        NIM {sharePayload.nim} · Kelas {sharePayload.kelas}
-                      </p>
-                      <p className="text-xs text-slate-600 mt-0.5 truncate">
-                        {[sharePayload.prodi, sharePayload.institusi, sharePayload.semester]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                  </div>
-                  {sharePayload.bio && (
-                    <p className="text-xs text-slate-600 italic">“{sharePayload.bio}”</p>
-                  )}
+                  <h3 className="text-lg font-bold text-slate-900 break-words">{sharePayload.nickname}</h3>
                   <div className="grid grid-cols-4 gap-2 pt-3 border-t border-slate-100 text-center tabular-nums">
                     <div>
                       <p className="text-sm font-bold font-mono text-slate-900">{sharePayload.xp}</p>
@@ -941,7 +936,7 @@ export function ProfileView({ state, onUpdateProfile, onResetProgress }: Profile
               {/* Shareable URL Field */}
               <div className="space-y-1.5">
                 <label htmlFor="share-profile-url" className="block text-xs font-semibold text-slate-700">
-                  Tautan Profil
+                  Tautan Progres
                 </label>
                 <div className="flex items-center gap-2">
                   <input

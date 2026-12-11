@@ -41,53 +41,31 @@ export function validateProfileInput(input: EditableUserProfile): string | null 
   return null;
 }
 
-export function buildSharedProfilePayload(
-  state: AppProgressState,
-  rank: number
-): SharedProfilePayload {
-  const levelInfo = calculateLevelInfo(state.profile.xp);
+export const MAX_SHARE_NICKNAME_LENGTH = 24;
+const DEFAULT_NICKNAME = 'Pelajar Python';
+
+function cleanNickname(nickname: string): string {
+  return nickname.replace(/\s+/g, ' ').trim().slice(0, MAX_SHARE_NICKNAME_LENGTH) || DEFAULT_NICKNAME;
+}
+
+export function buildSharedProfilePayload(state: AppProgressState, nickname: string): SharedProfilePayload {
   return {
-    name: state.profile.name,
-    nim: state.profile.nim,
-    kelas: state.profile.kelas,
-    prodi: state.profile.prodi,
-    institusi: state.profile.institusi,
-    semester: state.profile.semester,
-    bio: state.profile.bio,
+    nickname: cleanNickname(nickname),
     xp: state.profile.xp,
-    level: levelInfo.level,
-    levelTitle: levelInfo.title,
-    rank,
+    level: calculateLevelInfo(state.profile.xp).level,
     completedModules: countCompletedModules(state),
     totalStars: countTotalMiniGameStars(state),
     badgesCount: state.unlockedBadgeIds.length,
-    streakDays: state.profile.streakDays,
   };
 }
 
-export function buildProfileShareText(
-  payload: SharedProfilePayload,
-  totalStudents: number,
-  shareUrl?: string
-): string {
-  const lines = [
-    `Profil Belajar PyDasar Studio — ${payload.name}`,
-    `NIM: ${payload.nim} · Kelas ${payload.kelas} · ${payload.prodi}`,
-  ];
-  if (payload.institusi.trim()) {
-    lines.push(`Institusi: ${payload.institusi} (${payload.semester})`);
-  }
-  lines.push(
-    `Level ${payload.level} (${payload.levelTitle}) · ${payload.xp} XP · Peringkat #${payload.rank}/${totalStudents}`,
-    `Progres: ${payload.completedModules}/13 Modul · ${payload.totalStars} Bintang Mini-Game · ${payload.badgesCount} Lencana`
-  );
-  if (payload.bio.trim()) {
-    lines.push(`Bio: "${payload.bio.trim()}"`);
-  }
-  if (shareUrl) {
-    lines.push(`Lihat kartu profil: ${shareUrl}`);
-  }
-  return lines.join('\n');
+export function buildProfileShareText(payload: SharedProfilePayload, shareUrl?: string): string {
+  return [
+    `Progres Belajar PyDasar Studio · ${payload.nickname}`,
+    `Level ${payload.level} · ${payload.xp} XP`,
+    `${payload.completedModules}/13 Modul · ${payload.totalStars} Bintang Mini-Game · ${payload.badgesCount} Lencana`,
+    ...(shareUrl ? [`Lihat kartu progres: ${shareUrl}`] : []),
+  ].join('\n');
 }
 
 function toBase64Url(str: string): string {
@@ -110,52 +88,53 @@ function fromBase64Url(token: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+// Explicit allowlist on export and import, even if a caller supplies extra fields.
+function pickSharedProgress(value: SharedProfilePayload): SharedProfilePayload {
+  return {
+    nickname: cleanNickname(value.nickname),
+    xp: value.xp,
+    level: value.level,
+    completedModules: value.completedModules,
+    totalStars: value.totalStars,
+    badgesCount: value.badgesCount,
+  };
+}
+
 export function encodeSharedProfilePayload(payload: SharedProfilePayload): string {
-  return toBase64Url(JSON.stringify(payload));
+  return toBase64Url(JSON.stringify(pickSharedProgress(payload)));
 }
 
 export function decodeSharedProfilePayload(token: string): SharedProfilePayload | null {
+  if (!/^[A-Za-z0-9_-]{1,1024}$/.test(token)) return null;
   try {
-    const raw = fromBase64Url(token);
-    const parsed = JSON.parse(raw) as Partial<SharedProfilePayload>;
-    if (
-      !parsed ||
-      typeof parsed.name !== 'string' ||
-      typeof parsed.nim !== 'string' ||
-      typeof parsed.xp !== 'number'
-    ) {
-      return null;
-    }
-    return {
-      name: parsed.name.slice(0, 80),
-      nim: parsed.nim.slice(0, 40),
-      kelas: typeof parsed.kelas === 'string' ? parsed.kelas.slice(0, 30) : '-',
-      prodi: typeof parsed.prodi === 'string' ? parsed.prodi.slice(0, 80) : '-',
-      institusi: typeof parsed.institusi === 'string' ? parsed.institusi.slice(0, 80) : '',
-      semester: typeof parsed.semester === 'string' ? parsed.semester.slice(0, 30) : '',
-      bio: typeof parsed.bio === 'string' ? parsed.bio.slice(0, MAX_BIO_LENGTH) : '',
-      xp: Math.max(0, Math.round(parsed.xp)),
-      level: typeof parsed.level === 'number' ? Math.max(1, Math.round(parsed.level)) : 1,
-      levelTitle: typeof parsed.levelTitle === 'string' ? parsed.levelTitle.slice(0, 40) : 'Pemula',
-      rank: typeof parsed.rank === 'number' ? Math.max(1, Math.round(parsed.rank)) : 1,
-      completedModules:
-        typeof parsed.completedModules === 'number' ? Math.max(0, Math.min(13, parsed.completedModules)) : 0,
-      totalStars: typeof parsed.totalStars === 'number' ? Math.max(0, parsed.totalStars) : 0,
-      badgesCount: typeof parsed.badgesCount === 'number' ? Math.max(0, parsed.badgesCount) : 0,
-      streakDays: typeof parsed.streakDays === 'number' ? Math.max(0, parsed.streakDays) : 0,
-    };
+    const parsed = JSON.parse(fromBase64Url(token)) as Partial<SharedProfilePayload> | null;
+    if (typeof parsed?.nickname !== 'string' || typeof parsed.xp !== 'number') return null;
+    const count = (value: unknown, max = 1_000_000) =>
+      typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : 0;
+    return pickSharedProgress({
+      nickname: parsed.nickname,
+      xp: count(parsed.xp),
+      level: Math.max(1, count(parsed.level)),
+      completedModules: count(parsed.completedModules, 13),
+      totalStars: count(parsed.totalStars),
+      badgesCount: count(parsed.badgesCount),
+    });
   } catch {
     return null;
   }
 }
 
+export function readSharedProfileHash(hash: string): SharedProfilePayload | null {
+  const prefix = '#progres=';
+  return hash.startsWith(prefix) ? decodeSharedProfilePayload(hash.slice(prefix.length)) : null;
+}
+
 export function buildProfileShareUrl(baseHref: string, payload: SharedProfilePayload): string {
+  const hash = `#progres=${encodeSharedProfilePayload(payload)}`;
   try {
-    const url = new URL(baseHref);
-    url.searchParams.set('profil', encodeSharedProfilePayload(payload));
-    return url.toString();
+    return new URL(hash, new URL('/', baseHref)).href;
   } catch {
-    return `?profil=${encodeSharedProfilePayload(payload)}`;
+    return hash;
   }
 }
 
@@ -213,51 +192,8 @@ export function processProfilePhotoFile(file: File): Promise<string> {
   });
 }
 
-function loadImageOptional(src?: string): Promise<HTMLImageElement | null> {
-  if (!src) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
-
-function wrapLines(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  maxLines: number
-): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width <= maxWidth) {
-      current = test;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  return lines;
-}
-
-/**
- * Generates a crisp 960x540 PNG Student Profile Card (including custom photo)
- * ready for download or sharing.
- */
-export async function renderProfileCardPng(
-  payload: SharedProfilePayload,
-  photoSrc?: string
-): Promise<string> {
+/** Render a progress card with nickname initials, without a personal photo. */
+export async function renderProfileCardPng(payload: SharedProfilePayload): Promise<string> {
   const W = 960;
   const H = 540;
   const canvas = document.createElement('canvas');
@@ -279,7 +215,7 @@ export async function renderProfileCardPng(
   // Header brand text
   ctx.fillStyle = '#93C5FD';
   ctx.font = '600 14px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('KARTU PROFIL MAHASISWA · DASAR PEMROGRAMAN PYTHON', 48, 52);
+  ctx.fillText('PROGRES BELAJAR · DASAR PEMROGRAMAN PYTHON', 48, 52);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 28px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -288,7 +224,7 @@ export async function renderProfileCardPng(
   ctx.fillStyle = '#CBD5E1';
   ctx.font = '600 15px "IBM Plex Mono", monospace';
   ctx.textAlign = 'right';
-  ctx.fillText(`PERINGKAT #${payload.rank} · LV. ${payload.level}`, W - 48, 86);
+  ctx.fillText(`LEVEL ${payload.level}`, W - 48, 86);
   ctx.textAlign = 'left';
 
   // Main white profile panel
@@ -300,73 +236,28 @@ export async function renderProfileCardPng(
   ctx.fill();
   ctx.stroke();
 
-  // Avatar / Photo box
   const avatarX = 72;
-  const avatarY = 152;
-  const avatarSize = 132;
-  const img = await loadImageOptional(photoSrc);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(avatarX, avatarY, avatarSize, avatarSize, 20);
-  ctx.clip();
-  if (img) {
-    ctx.drawImage(img, avatarX, avatarY, avatarSize, avatarSize);
-  } else {
-    ctx.fillStyle = '#1D4ED8';
-    ctx.fillRect(avatarX, avatarY, avatarSize, avatarSize);
-    const initials = payload.name
-      .split(' ')
-      .map((p) => p[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(initials || 'PY', avatarX + avatarSize / 2, avatarY + avatarSize / 2);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-  }
-  ctx.restore();
-
-  ctx.strokeStyle = '#CBD5E1';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(avatarX, avatarY, avatarSize, avatarSize, 20);
-  ctx.stroke();
-
-  // Identity text
-  const textX = 232;
+  const avatarY = 180;
+  const avatarSize = 120;
   ctx.fillStyle = '#1D4ED8';
-  ctx.font = '600 14px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(`Level ${payload.level} · ${payload.levelTitle}`, textX, 174);
+  ctx.beginPath();
+  ctx.roundRect(avatarX, avatarY, avatarSize, avatarSize, 20);
+  ctx.fill();
+  const initials = payload.nickname.split(' ').map(part => [...part][0]).join('').slice(0, 2).toUpperCase();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 42px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(initials || 'PY', avatarX + avatarSize / 2, avatarY + avatarSize / 2);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
 
+  ctx.fillStyle = '#1D4ED8';
+  ctx.font = '600 16px system-ui, sans-serif';
+  ctx.fillText('Kartu Progres Belajar', 224, 215);
   ctx.fillStyle = '#0F172A';
-  ctx.font = '700 32px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(payload.name, textX, 214);
-
-  ctx.fillStyle = '#475569';
-  ctx.font = '500 16px "IBM Plex Mono", monospace';
-  ctx.fillText(`NIM ${payload.nim} · Kelas ${payload.kelas}`, textX, 246);
-
-  ctx.fillStyle = '#334155';
-  ctx.font = '500 16px "Plus Jakarta Sans", system-ui, sans-serif';
-  const academicLine = [payload.prodi, payload.institusi, payload.semester]
-    .filter((v) => v && v.trim())
-    .join(' · ');
-  ctx.fillText(academicLine.slice(0, 72), textX, 276);
-
-  // Bio quote
-  if (payload.bio.trim()) {
-    ctx.fillStyle = '#64748B';
-    ctx.font = '400 15px "Plus Jakarta Sans", system-ui, sans-serif';
-    const bioLines = wrapLines(ctx, `"${payload.bio.trim()}"`, W - 144, 2);
-    bioLines.forEach((line, idx) => {
-      ctx.fillText(line, 72, 326 + idx * 22);
-    });
-  }
+  ctx.font = '700 38px system-ui, sans-serif';
+  ctx.fillText(payload.nickname, 224, 267, 650);
 
   // Stats strip (4 clean metric tiles)
   const stats = [

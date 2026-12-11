@@ -8,6 +8,8 @@ import {
   decodeSharedProfilePayload,
   encodeSharedProfilePayload,
   validateProfileInput,
+  readSharedProfileHash,
+  renderProfileCardPng,
 } from './profileShare';
 
 test('validateProfileInput enforces required profile fields and email format', () => {
@@ -31,39 +33,73 @@ test('validateProfileInput enforces required profile fields and email format', (
   assert.equal(validateProfileInput({ ...valid, email: '' }), null);
 });
 
-test('encodeSharedProfilePayload and decodeSharedProfilePayload preserve Indonesian text and stats', () => {
+function fixture() {
   const state = createInitialProgressState();
-  state.profile.name = 'Siti Rahma Putri';
-  state.profile.prodi = 'Sistem Informasi';
-  state.profile.bio = 'Target nilai A untuk Dasar Pemrograman Python!';
+  Object.assign(state.profile, {
+    name: 'Nama Lengkap Fiktif', nim: 'NIM-FIKTIF-1234', kelas: 'Kelas Fiktif',
+    prodi: 'Prodi Fiktif', institusi: 'Institusi Fiktif', semester: 'Semester Fiktif',
+    email: 'fiktif@example.test', bio: 'Bio Fiktif', photoDataUrl: 'data:image/png;base64,FAKEPHOTO',
+  });
+  return state;
+}
 
-  const payload = buildSharedProfilePayload(state, 3);
-  const token = encodeSharedProfilePayload(payload);
-  const decoded = decodeSharedProfilePayload(token);
+test('new URLs and summaries contain only nickname and progress', () => {
+  const state = fixture();
+  const payload = buildSharedProfilePayload(state, '  Bintang   Kecil  ');
+  const extra = { ...state.profile, rank: 7, ...payload };
+  const shareUrl = buildProfileShareUrl('https://pydasar.vercel.app/?profil=old&private=abc#ruang-belajar', extra);
+  const url = new URL(shareUrl);
+  assert.equal(url.search, '');
+  assert.ok(url.hash.startsWith('#progres='));
+  const token = url.hash.slice('#progres='.length);
+  const raw = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
+  assert.deepEqual(raw, payload);
+  assert.equal(raw.nickname, 'Bintang Kecil');
+  assert.equal(raw.xp, state.profile.xp);
+  assert.equal(raw.completedModules, 1);
+  assert.equal(raw.totalStars, 3);
+  assert.deepEqual(readSharedProfileHash(url.hash), payload);
+  const summary = buildProfileShareText(extra, shareUrl);
+  assert.match(summary, /Bintang Kecil/);
+  for (const privateValue of ['Nama Lengkap Fiktif', 'NIM-FIKTIF-1234', 'Kelas Fiktif', 'Prodi Fiktif', 'Institusi Fiktif', 'Semester Fiktif', 'fiktif@example.test', 'Bio Fiktif', 'FAKEPHOTO']) {
+    assert.ok(!summary.includes(privateValue));
+  }
+  assert.equal(state.profile.nim, 'NIM-FIKTIF-1234');
+});
 
-  assert.ok(decoded);
-  assert.equal(decoded.name, 'Siti Rahma Putri');
-  assert.equal(decoded.prodi, 'Sistem Informasi');
-  assert.equal(decoded.rank, 3);
-  assert.equal(decoded.xp, state.profile.xp);
-  assert.equal(decoded.completedModules, 1);
-  assert.equal(decoded.totalStars, 3);
+test('nickname defaults to a generic alias and old profile tokens are ignored', () => {
+  const state = fixture();
+  const payload = buildSharedProfilePayload(state, '');
+  assert.equal(payload.nickname, 'Pelajar Python');
+  assert.deepEqual(decodeSharedProfilePayload(encodeSharedProfilePayload(payload)), payload);
+  const old = Buffer.from(JSON.stringify({ ...state.profile })).toString('base64url');
+  assert.equal(decodeSharedProfilePayload(old), null);
+  assert.equal(readSharedProfileHash('#ruang-belajar'), null);
   assert.equal(decodeSharedProfilePayload('invalid%%%token'), null);
 });
 
-test('buildProfileShareUrl and buildProfileShareText produce clean shareable output', () => {
-  const state = createInitialProgressState();
-  const payload = buildSharedProfilePayload(state, 2);
-  const shareUrl = buildProfileShareUrl('https://pydasar.vercel.app/', payload);
-
-  assert.ok(shareUrl.startsWith('https://pydasar.vercel.app/?profil='));
-  const parsedUrl = new URL(shareUrl);
-  const decoded = decodeSharedProfilePayload(parsedUrl.searchParams.get('profil') ?? '');
-  assert.equal(decoded?.nim, state.profile.nim);
-
-  const summary = buildProfileShareText(payload, 10, shareUrl);
-  assert.ok(summary.includes(state.profile.name));
-  assert.ok(summary.includes(state.profile.prodi));
-  assert.ok(summary.includes('Peringkat #2/10'));
-  assert.ok(summary.includes(shareUrl));
+test('PNG draws the alias and progress without personal text or photo', async (t) => {
+  const state = fixture();
+  const drawn: string[] = [];
+  const context = new Proxy({}, {
+    get: (_, key) => {
+      if (key === 'fillText') return (line: string) => drawn.push(line);
+      if (key === 'drawImage') return () => assert.fail('A photo must never be rendered');
+      return () => {};
+    },
+  });
+  const { document: previousDocument } = globalThis;
+  const done = () => {
+    if (previousDocument) globalThis.document = previousDocument;
+    else Reflect.deleteProperty(globalThis, 'document');
+  };
+  t.after(done);
+  Object.defineProperty(globalThis, 'document', { configurable: true, writable: true, value: {
+    createElement: () => ({ getContext: () => context, toDataURL: () => 'data:image/png;base64,TEST' }),
+  } });
+  const image = await renderProfileCardPng({ ...state.profile, ...buildSharedProfilePayload(state, 'Bintang Kecil') });
+  assert.match(image, /^data:image\/png/);
+  assert.ok(drawn.includes('Bintang Kecil'));
+  assert.ok(drawn.some(line => line.includes('XP')));
+  assert.doesNotMatch(drawn.join(' '), /NIM|Fiktif|FAKEPHOTO/);
 });

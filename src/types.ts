@@ -281,21 +281,12 @@ export type EditableUserProfile = Pick<
 >;
 
 export interface SharedProfilePayload {
-  name: string;
-  nim: string;
-  kelas: string;
-  prodi: string;
-  institusi: string;
-  semester: string;
-  bio: string;
+  nickname: string;
   xp: number;
   level: number;
-  levelTitle: string;
-  rank: number;
   completedModules: number;
   totalStars: number;
   badgesCount: number;
-  streakDays: number;
 }
 
 export interface BadgeDefinition {

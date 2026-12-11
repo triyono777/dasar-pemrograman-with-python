@@ -15,7 +15,7 @@ import {
 } from './data/badgesAndPeers';
 import { evaluateUnlockedBadges } from './engine/gamification';
 import { CURRICULUM_MODULES } from './data/curriculum';
-import { decodeSharedProfilePayload } from './engine/profileShare';
+import { readSharedProfileHash } from './engine/profileShare';
 import type {
   AppProgressState,
   AppTab,
@@ -46,21 +46,27 @@ export default function App() {
   const [toast, setToast] = useState<RewardToast | null>(null);
   const [sharedProfile, setSharedProfile] = useState<SharedProfilePayload | null>(() => {
     try {
-      const token = new URLSearchParams(window.location.search).get('profil');
-      return token ? decodeSharedProfilePayload(token) : null;
+      return readSharedProfileHash(window.location.hash);
     } catch {
       return null;
     }
   });
 
+  // Stop displaying old identity-bearing links; remove their parameter from this browser address.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('profil')) {
+      url.searchParams.delete('profil');
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }, []);
+
   const dismissSharedProfile = () => {
     setSharedProfile(null);
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('profil');
-      window.history.replaceState({}, '', url.toString());
-    } catch {
-      // Ignore history restriction
+    const url = new URL(window.location.href);
+    if (url.hash.startsWith('#progres=')) {
+      url.hash = '';
+      window.history.replaceState(window.history.state, '', url);
     }
   };
 
@@ -311,7 +317,7 @@ export default function App() {
         userPhotoUrl={state.profile.photoDataUrl}
       />
 
-      {/* Shared Profile Viewer Modal when opened via ?profil=... link */}
+      {/* Shared Profile Viewer Modal when opened via a progress link */}
       {sharedProfile && (
         <div
           role="dialog"
@@ -326,7 +332,7 @@ export default function App() {
                   KARTU PROFIL DIBAGIKAN · PYDASAR STUDIO
                 </p>
                 <h2 id="incoming-shared-profile-title" className="text-lg font-bold mt-0.5">
-                  {sharedProfile.name}
+                  {sharedProfile.nickname}
                 </h2>
               </div>
               <button
@@ -340,25 +346,7 @@ export default function App() {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-blue-700">
-                  Level {sharedProfile.level} · {sharedProfile.levelTitle} · Peringkat #{sharedProfile.rank}
-                </p>
-                <p className="text-xs font-mono text-slate-500 tabular-nums">
-                  NIM {sharedProfile.nim} · Kelas {sharedProfile.kelas}
-                </p>
-                <p className="text-xs text-slate-600">
-                  {[sharedProfile.prodi, sharedProfile.institusi, sharedProfile.semester]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-
-              {sharedProfile.bio && (
-                <p className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 italic">
-                  “{sharedProfile.bio}”
-                </p>
-              )}
+              <p className="text-xs font-semibold text-blue-700">Level {sharedProfile.level}</p>
 
               <div className="grid grid-cols-4 gap-2 pt-3 border-t border-slate-100 text-center tabular-nums">
                 <div className="p-2.5 rounded-xl bg-slate-50">

@@ -4,6 +4,7 @@ import { EXTRA_ASSESSMENTS } from '../data/practiceQuestions';
 import { ASSESSMENT_QUESTIONS } from '../data/assessments';
 import { CURRICULUM_MODULES } from '../data/curriculum';
 import { countdownSeconds, formatTimer, readAssessmentClock } from '../engine/assessmentClock';
+import { prepareAssessment, type PresentedAssessmentQuestion } from '../engine/assessmentShuffle';
 import { gradeAssessment } from '../engine/gamification';
 import type { AssessmentAttempt, AssessmentMode, AssessmentQuestion } from '../types';
 
@@ -28,7 +29,7 @@ export function AssessmentView({
   const [activeExam, setActiveExam] = useState<{
     mode: AssessmentMode;
     title: string;
-    questions: AssessmentQuestion[];
+    questions: PresentedAssessmentQuestion[];
     startedAtMs: number;
     limitSeconds: number | null;
   } | null>(null);
@@ -102,7 +103,7 @@ export function AssessmentView({
     setActiveExam({
       mode,
       title,
-      questions,
+      questions: prepareAssessment(questions),
       startedAtMs,
       limitSeconds: timerMode === 'mundur' ? countdownSeconds(mode, questions.length) : null,
     });
@@ -235,12 +236,13 @@ export function AssessmentView({
           )}
 
           <div className="space-y-3" role="radiogroup" aria-label="Pilihan jawaban">
-            {q.options.map((opt, oIdx) => {
-              const chosen = answers[q.id] === oIdx;
-              const letter = String.fromCharCode(65 + oIdx);
+            {q.optionOrder.map((optionIndex, displayIndex) => {
+              const opt = q.options[optionIndex];
+              const chosen = answers[q.id] === optionIndex;
+              const letter = String.fromCharCode(65 + displayIndex);
               return (
                 <button
-                  key={opt}
+                  key={optionIndex}
                   type="button"
                   role="radio"
                   aria-checked={chosen}
@@ -249,7 +251,7 @@ export function AssessmentView({
                       handleSubmitExam(true);
                       return;
                     }
-                    setAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+                    setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }));
                     setValidationMsg(null);
                   }}
                   className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm flex items-start gap-3 transition-colors ${
@@ -334,7 +336,7 @@ export function AssessmentView({
           Pusat Asesmen Dasar Pemrograman
         </h1>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Evaluasi pemahaman sintaks, penelusuran kode (code tracing), struktur data, OOP, dan debugging. Nilai langsung tercatat ke Hasil Asesmen dan Rekap Pembelajaran.
+          Evaluasi pemahaman sintaks, penelusuran kode (code tracing), struktur data, OOP, dan debugging. Urutan soal dan pilihan jawaban diacak setiap kali asesmen dimulai. Nilai langsung tercatat ke Hasil Asesmen dan Rekap Pembelajaran.
         </p>
       </div>
 

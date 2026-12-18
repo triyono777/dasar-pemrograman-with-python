@@ -1,3 +1,4 @@
+import { OopInfographic } from './OopInfographic';
 import { BookOpenText, Network, Lightbulb } from 'lucide-react';
 import type { Theory } from '../data/theoryLessons';
 import { THEORY_EXAMPLES } from '../data/theoryExamples';
@@ -17,6 +18,7 @@ export function TheoryView({theory,id,onVisual}: {theory:Theory;id:number;onVisu
         <h4 className="flex items-center gap-2 text-sm font-bold text-sky-900"><Network size={16} aria-hidden="true"/> Contoh sehari-hari</h4>
         <p className="mt-2 text-sm leading-6 text-slate-700">{theory.example}</p>
       </section>
+      <OopInfographic moduleId={id}/>
       <section aria-label="Contoh Python" className="space-y-4">
         <h4 className="text-lg font-bold text-slate-900">Contoh Python dan hasilnya</h4>
         {id === 8 && (

@@ -1,3 +1,4 @@
+import { OopInfographic } from './OopInfographic';
 import { useEffect, useState } from 'react';
 import { AArrowUp, ArrowRight, Bike, BookOpen, Box, BusFront, ChartNoAxesColumn, CheckCircle2, ChevronLeft, ChevronRight, CircleStop, Clock3, Coffee, Coins, CupSoda, FileText, Flag, GitFork, Hash, KeyRound, LayoutGrid, LockKeyhole, Pause, Play, Plug, Printer, ReceiptText, RotateCcw, Route, ScanLine, Search, Share2, ShoppingBag, SkipForward, Stamp, Tag, Ticket, ToggleLeft, TrainFront, Trash2, TriangleAlert, UserRound, UsersRound, Utensils, Wrench } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -43,6 +44,7 @@ export function VisualConceptView({lesson,moduleId,onOpenTrace}: {lesson:VisualL
           </div>
         </div>
         <VisualPlayer key={selected} example={lesson.cases[selected]} lesson={lesson}/>
+        <OopInfographic moduleId={moduleId}/>
         <div className="vc-bridge">
           <div>
             <p className="vc-kicker">JEMBATAN KE PYTHON</p>

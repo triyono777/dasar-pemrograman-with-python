@@ -1,3 +1,4 @@
+import {AnimalOop} from './AnimalOop';
 import {useState} from 'react';
 import {ArrowDown, ArrowRight, GitFork, Wallet, RotateCcw} from 'lucide-react';
 import './oopInfographic.css';
@@ -12,9 +13,8 @@ function Node({tag, title, detail, active = false}: {tag:string; title:string; d
 }
 
 export function OopInfographic({moduleId}: {moduleId:number}) {
-  if (moduleId === 11) return <WalletLab/>;
-  if (moduleId === 12) return <InheritanceLab/>;
-  return null;
+  if (moduleId !== 11 && moduleId !== 12) return null;
+  return <><AnimalOop key={moduleId} moduleId={moduleId}/><details className="animal-extra"><summary>{moduleId===11?'Contoh lain: dua dompet':'Contoh lain: Pegawai dan Manajer'}</summary>{moduleId===11?<WalletLab/>:<InheritanceLab/>}</details></>;
 }
 
 function WalletLab() {
